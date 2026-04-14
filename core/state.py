@@ -168,15 +168,25 @@ class StateStore:
                     return deepcopy(item)
         return None
 
-    def get_recent_logs(self, limit: int = 100, *, level: str | None = None, logger_name: str | None = None) -> list[dict[str, Any]]:
+    def get_recent_logs(
+        self,
+        limit: int = 100,
+        *,
+        level: str | None = None,
+        logger_name: str | None = None,
+        exclude_logger_names: list[str] | None = None,
+    ) -> list[dict[str, Any]]:
         with self._lock:
             logs = list(self._logs)
 
         items: list[dict[str, Any]] = []
+        excludes = [item.lower() for item in (exclude_logger_names or []) if item]
         for item in logs:
             if level and item["level"] != level.upper():
                 continue
             if logger_name and logger_name not in item["logger"]:
+                continue
+            if excludes and any(exclude in item["logger"].lower() for exclude in excludes):
                 continue
             items.append(deepcopy(item))
             if len(items) >= limit:

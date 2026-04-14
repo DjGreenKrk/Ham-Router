@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ast
+import logging
 import pprint
 from dataclasses import dataclass
 from pathlib import Path
@@ -23,8 +24,8 @@ AGWPE = {'enabled': False,
  'port': 8000,
  'channel': 0,
  'reconnect_delay': 3.0,
- 'enable_monitoring': True,
- 'tx_callsign': 'N1CALL-10',
+ 'rx_monitor_enabled': True,
+ 'tx_callsign': 'N2CALL-10',
  'tx_destination': 'APSAR',
  'tx_path': 'WIDE2-2'}
 
@@ -33,8 +34,10 @@ AGWPE_SERVER = {
     "host": "0.0.0.0",
     "port": 8002,
     "channel": 0,
-    "monitor_enabled": True,
-    "tx_callsign": "N1CALL-10",
+    "rx_monitor_enabled": True,
+    "tx_send_monitor_t": True,
+    "tx_send_sartrack_v": True,
+    "tx_callsign": "N2CALL-10",
     "tx_destination": "APSAR",
     "tx_path": "WIDE2-2",
 }
@@ -55,14 +58,31 @@ GUI = {
     "title": "Gateway Ops Panel",
 }
 
+LOGGING = {
+    "level": "DEBUG",
+    "enabled_loggers": {
+        "main": True,
+        "router": True,
+        "status": True,
+        "gui": False,
+        "agwpe": True,
+        "agwpe.server": True,
+        "aprs.parser": True,
+        "sartrack.tcp": False,
+        "meshtastic": False,
+        "cot": False,
+        "kiss": False,
+    },
+}
+
 DEMO = {
     "demo_enabled": False,
     "demo_delay_seconds": 10.0,
-    "demo_callsign": "N1CALL-10",
+    "demo_callsign": "N2CALL-10",
     "demo_lat": 50.06143,
     "demo_lon": 19.93658,
     "demo_position_message": "demo position",
-    "demo_message_target": "TEAM-2",
+    "demo_message_target": "N0CALL-10",
     "demo_text_message": "demo message to mesh",
 }
 
@@ -135,6 +155,8 @@ class GatewayConfig:
     demo: DemoConfig
     mesh_adapters: list[MeshtasticConfig]
     mesh_callsign_aliases: dict[str, str]
+    log_level: int
+    disabled_logger_prefixes: list[str]
 
 
 def load_config() -> GatewayConfig:
@@ -166,7 +188,7 @@ def load_config() -> GatewayConfig:
             port=int(AGWPE["port"]),
             channel=int(AGWPE["channel"]),
             reconnect_delay=float(AGWPE["reconnect_delay"]),
-            enable_monitoring=bool(AGWPE["enable_monitoring"]),
+            rx_monitor_enabled=bool(AGWPE.get("rx_monitor_enabled", True)),
             tx_callsign=str(AGWPE["tx_callsign"]),
             tx_destination=str(AGWPE.get("tx_destination", "APSAR")),
             tx_path=str(AGWPE.get("tx_path", "WIDE2-2")),
@@ -176,7 +198,9 @@ def load_config() -> GatewayConfig:
             host=str(AGWPE_SERVER["host"]),
             port=int(AGWPE_SERVER["port"]),
             channel=int(AGWPE_SERVER["channel"]),
-            monitor_enabled=bool(AGWPE_SERVER["monitor_enabled"]),
+            rx_monitor_enabled=bool(AGWPE_SERVER.get("rx_monitor_enabled", True)),
+            tx_send_monitor_t=bool(AGWPE_SERVER.get("tx_send_monitor_t", True)),
+            tx_send_sartrack_v=bool(AGWPE_SERVER.get("tx_send_sartrack_v", True)),
             tx_callsign=str(AGWPE_SERVER["tx_callsign"]),
             tx_destination=str(AGWPE_SERVER["tx_destination"]),
             tx_path=str(AGWPE_SERVER["tx_path"]),
@@ -211,6 +235,8 @@ def load_config() -> GatewayConfig:
         ),
         mesh_adapters=mesh_adapters,
         mesh_callsign_aliases=dict(MESH_CALLSIGN_ALIASES),
+        log_level=_parse_log_level(str(LOGGING.get("level", "DEBUG"))),
+        disabled_logger_prefixes=_disabled_logger_prefixes(LOGGING.get("enabled_loggers", {})),
     )
 
 
@@ -221,7 +247,7 @@ def persist_agwpe_config(config: AGWPEConfig) -> None:
         "port": config.port,
         "channel": config.channel,
         "reconnect_delay": config.reconnect_delay,
-        "enable_monitoring": config.enable_monitoring,
+        "rx_monitor_enabled": config.rx_monitor_enabled,
         "tx_callsign": config.tx_callsign,
         "tx_destination": config.tx_destination,
         "tx_path": config.tx_path,
@@ -235,7 +261,9 @@ def persist_agwpe_server_config(config: AGWPEServerConfig) -> None:
         "host": config.host,
         "port": config.port,
         "channel": config.channel,
-        "monitor_enabled": config.monitor_enabled,
+        "rx_monitor_enabled": config.rx_monitor_enabled,
+        "tx_send_monitor_t": config.tx_send_monitor_t,
+        "tx_send_sartrack_v": config.tx_send_sartrack_v,
         "tx_callsign": config.tx_callsign,
         "tx_destination": config.tx_destination,
         "tx_path": config.tx_path,
@@ -267,6 +295,19 @@ def persist_gui_config(config: GuiConfig) -> None:
         "title": config.title,
     }
     _replace_top_level_assignments({"GUI": values})
+
+
+def _parse_log_level(value: str) -> int:
+    normalized = value.strip().upper()
+    return getattr(logging, normalized, logging.DEBUG)
+
+
+def _disabled_logger_prefixes(enabled_loggers: dict[str, object]) -> list[str]:
+    disabled: list[str] = []
+    for logger_name, enabled in enabled_loggers.items():
+        if not bool(enabled):
+            disabled.append(str(logger_name))
+    return disabled
 
 
 def persist_mesh_adapter_config(config: MeshtasticConfig) -> None:

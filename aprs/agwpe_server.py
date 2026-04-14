@@ -34,8 +34,10 @@ class AGWPEServerConfig:
     host: str = "0.0.0.0"
     port: int = 8002
     channel: int = 0
-    monitor_enabled: bool = True
-    tx_callsign: str = "N1CALL-10"
+    rx_monitor_enabled: bool = True
+    tx_send_monitor_t: bool = True
+    tx_send_sartrack_v: bool = True
+    tx_callsign: str = "N2CALL-10"
     tx_destination: str = "APSAR"
     tx_path: str = "WIDE2-2"
 
@@ -46,6 +48,7 @@ class AGWPEClientSession:
     writer: asyncio.StreamWriter
     peer: str
     monitoring_enabled: bool = False
+    prefers_v_frames: bool = False
     registered_callsigns: set[str] | None = None
 
     def __post_init__(self) -> None:
@@ -128,7 +131,9 @@ class AGWPEServerAdapter:
             "host": self.config.host,
             "port": self.config.port,
             "channel": self.config.channel,
-            "monitor_enabled": self.config.monitor_enabled,
+            "rx_monitor_enabled": self.config.rx_monitor_enabled,
+            "tx_send_monitor_t": self.config.tx_send_monitor_t,
+            "tx_send_sartrack_v": self.config.tx_send_sartrack_v,
             "tx_callsign": self.config.tx_callsign,
             "tx_destination": self.config.tx_destination,
             "tx_path": self.config.tx_path,
@@ -143,8 +148,12 @@ class AGWPEServerAdapter:
             self.config.port = int(updates["port"])
         if "channel" in updates and updates["channel"] is not None:
             self.config.channel = int(updates["channel"])
-        if "monitor_enabled" in updates:
-            self.config.monitor_enabled = bool(updates["monitor_enabled"])
+        if "rx_monitor_enabled" in updates:
+            self.config.rx_monitor_enabled = bool(updates["rx_monitor_enabled"])
+        if "tx_send_monitor_t" in updates:
+            self.config.tx_send_monitor_t = bool(updates["tx_send_monitor_t"])
+        if "tx_send_sartrack_v" in updates:
+            self.config.tx_send_sartrack_v = bool(updates["tx_send_sartrack_v"])
         if "tx_callsign" in updates and updates["tx_callsign"] is not None:
             self.config.tx_callsign = str(updates["tx_callsign"])
         if "tx_destination" in updates and updates["tx_destination"] is not None:
@@ -205,9 +214,11 @@ class AGWPEServerAdapter:
 
         source, rest = frame.split(">", 1)
         destination_path, payload = rest.split(":", 1)
-        destination = destination_path.split(",", 1)[0]
+        destination_parts = destination_path.split(",")
+        destination = destination_parts[0]
+        path = ",".join(destination_parts[1:]).strip() or None
         self.log.info("AGWPE server monitor TX frame: %s", frame)
-        await self._broadcast_monitor_frame(source, destination, payload)
+        await self._broadcast_monitor_frame(source, destination, payload, path)
 
     async def _handle_client(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         peer = str(writer.get_extra_info("peername"))
@@ -253,8 +264,8 @@ class AGWPEServerAdapter:
         )
 
         if kind == MONITOR_COMMAND:
-            session.monitoring_enabled = self.config.monitor_enabled
-            self.log.info("AGWPE server monitoring enabled for client %s", session.peer)
+            session.monitoring_enabled = self.config.rx_monitor_enabled
+            self.log.info("AGWPE server RX monitor enabled for client %s", session.peer)
             return
 
         if kind == REGISTER_CALLSIGN_COMMAND:
@@ -271,6 +282,19 @@ class AGWPEServerAdapter:
             if isinstance(event.raw, dict):
                 event.raw["ingress_adapter"] = "agwpe_server"
                 event.raw["agwpe_server_peer"] = session.peer
+            if self.router:
+                await self.router.publish(event)
+            return
+
+        if kind == "V":
+            session.prefers_v_frames = True
+            event = self._decode_v_event(header, payload)
+            if event is None:
+                return
+            if isinstance(event.raw, dict):
+                event.raw["ingress_adapter"] = "agwpe_server"
+                event.raw["agwpe_server_peer"] = session.peer
+                event.raw["agwpe_kind"] = "V"
             if self.router:
                 await self.router.publish(event)
             return
@@ -298,15 +322,142 @@ class AGWPEServerAdapter:
             self.log.warning("AGWPE server unsupported APRS payload: %s", exc)
             return None
 
-    async def _broadcast_monitor_frame(self, source: str, destination: str, payload: str) -> None:
+    def _decode_v_event(
+        self,
+        header: dict[str, object],
+        payload: bytes,
+    ) -> PositionEvent | MessageEvent | None:
+        from_call = str(header["from_call"] or "")
+        to_call = str(header["to_call"] or self.config.tx_destination)
+        if not from_call:
+            self.log.debug("AGWPE server V frame ignored: missing source callsign")
+            return None
+
+        raw_text = payload.decode("utf-8", errors="ignore").replace("\x00", "")
+        normalized = raw_text.lstrip("\x01").strip()
+        if not normalized:
+            self.log.debug("AGWPE server V frame ignored: empty payload")
+            return None
+
+        body_start = self._find_body_start(normalized)
+        if body_start is None:
+            self.log.warning("AGWPE server V frame body not recognized: %r", normalized)
+            return None
+
+        prefix = normalized[:body_start]
+        body = normalized[body_start:]
+        path = prefix.strip(", ")
+        path_parts = [part for part in path.split(",") if part]
+        frame_destination = to_call
+        if path_parts and path_parts[0].upper() == to_call.upper():
+            path_parts = path_parts[1:]
+        frame_path = ",".join(path_parts)
+        frame = f"{from_call}>{frame_destination}"
+        if frame_path:
+            frame += f",{frame_path}"
+        frame += f":{body}"
+
+        self.log.info("AGWPE server decoded V frame: %s", frame)
+        if body.startswith(":"):
+            self._log_special_message_type(from_call, body)
+
+        try:
+            event = parse_aprs_frame(frame)
+        except APRSParseError as exc:
+            self.log.warning("AGWPE server unsupported APRS V payload: %s", exc)
+            return None
+
+        if isinstance(event.raw, dict):
+            event.raw["agwpe_v_prefix"] = prefix
+            event.raw["agwpe_v_body"] = body
+            event.raw["agwpe_v_path"] = frame_path
+        return event
+
+    def _log_special_message_type(self, source_id: str, body: str) -> None:
+        try:
+            target = body[1:10].strip()
+            message = body[11:]
+        except Exception:
+            return
+        if not target:
+            return
+
+        if message.startswith("?"):
+            self.log.info(
+                "AGWPE server APRS query source=%s target=%s query=%r",
+                source_id,
+                target,
+                message,
+            )
+            return
+
+        upper = message.upper()
+        if upper.startswith("PING"):
+            self.log.info(
+                "AGWPE server APRS ping source=%s target=%s payload=%r",
+                source_id,
+                target,
+                message,
+            )
+            return
+
+        if target.upper() == "GRUPA":
+            self.log.info(
+                "AGWPE server APRS group message source=%s target=%s message=%r",
+                source_id,
+                target,
+                message,
+            )
+
+    async def _broadcast_monitor_frame(
+        self,
+        source: str,
+        destination: str,
+        payload: str,
+        path: str | None,
+    ) -> None:
         if not self._clients:
             return
-        data = payload.encode("utf-8")
         tasks: list[asyncio.Task[None]] = []
         for session in list(self._clients):
             if not session.monitoring_enabled:
                 continue
-            tasks.append(asyncio.create_task(self._send_to_client(session, "T", data, source, destination)))
+
+            if self.config.tx_send_sartrack_v and session.prefers_v_frames:
+                v_payload = self._build_v_payload(payload, path)
+                self.log.debug(
+                    "AGWPE server TX V frame peer=%s source=%s destination=%s path=%s payload=%r",
+                    session.peer,
+                    source,
+                    destination,
+                    path,
+                    v_payload.decode("utf-8", errors="ignore"),
+                )
+                tasks.append(asyncio.create_task(self._send_to_client(session, "V", v_payload, source, destination)))
+                continue
+
+            if self.config.tx_send_monitor_t:
+                t_payload = payload.encode("utf-8")
+                self.log.debug(
+                    "AGWPE server TX T frame peer=%s source=%s destination=%s payload=%r",
+                    session.peer,
+                    source,
+                    destination,
+                    payload,
+                )
+                tasks.append(asyncio.create_task(self._send_to_client(session, "T", t_payload, source, destination)))
+
+            if self.config.tx_send_sartrack_v:
+                v_payload = self._build_v_payload(payload, path)
+                self.log.debug(
+                    "AGWPE server TX fallback V frame peer=%s source=%s destination=%s path=%s payload=%r",
+                    session.peer,
+                    source,
+                    destination,
+                    path,
+                    v_payload.decode("utf-8", errors="ignore"),
+                )
+                tasks.append(asyncio.create_task(self._send_to_client(session, "V", v_payload, source, destination)))
         if tasks:
             await asyncio.gather(*tasks, return_exceptions=True)
 
@@ -375,6 +526,13 @@ class AGWPEServerAdapter:
                 return line
         return lines[-1]
 
+    @staticmethod
+    def _find_body_start(value: str) -> int | None:
+        for index, char in enumerate(value):
+            if char in APRS_INFO_PREFIXES:
+                return index
+        return None
+
     def _select_tx_callsign(self, source_id: str) -> str | None:
         candidate = source_id.strip().upper()
         if APRS_CALLSIGN_RE.fullmatch(candidate):
@@ -383,6 +541,11 @@ class AGWPEServerAdapter:
         if APRS_CALLSIGN_RE.fullmatch(fallback):
             return fallback
         return None
+
+    @staticmethod
+    def _build_v_payload(body: str, path: str | None) -> bytes:
+        prefix = (path or "").strip().upper()
+        return f"\x01{prefix}{body}".encode("utf-8")
 
     @staticmethod
     def _encode_call(value: str) -> bytes:

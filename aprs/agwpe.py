@@ -35,8 +35,8 @@ class AGWPEConfig:
     port: int = 8000
     channel: int = 0
     reconnect_delay: float = 3.0
-    enable_monitoring: bool = True
-    tx_callsign: str = "N1CALL-10"
+    rx_monitor_enabled: bool = True
+    tx_callsign: str = "N2CALL-10"
     tx_destination: str = "APSAR"
     tx_path: str = "WIDE2-2"
 
@@ -71,9 +71,9 @@ class AGWPEAdapter:
             self.state_store.update_status("agwpe", "online", f"{self.config.host}:{self.config.port}")
         self._registered_callsigns.clear()
 
-        if self.config.enable_monitoring:
+        if self.config.rx_monitor_enabled:
             await self._send_command(MONITOR_COMMAND)
-            self.log.info("Enabled AGWPE monitoring on channel %s", self.config.channel)
+            self.log.info("Enabled AGWPE RX monitor on channel %s", self.config.channel)
 
     def is_connected(self) -> bool:
         return bool(self.writer and not self.writer.is_closing())
@@ -256,7 +256,7 @@ class AGWPEAdapter:
             "host": self.config.host,
             "port": self.config.port,
             "channel": self.config.channel,
-            "enable_monitoring": self.config.enable_monitoring,
+            "rx_monitor_enabled": self.config.rx_monitor_enabled,
             "tx_callsign": self.config.tx_callsign,
             "tx_destination": self.config.tx_destination,
             "tx_path": self.config.tx_path,
@@ -271,8 +271,8 @@ class AGWPEAdapter:
             self.config.port = int(updates["port"])
         if "channel" in updates and updates["channel"] is not None:
             self.config.channel = int(updates["channel"])
-        if "enable_monitoring" in updates:
-            self.config.enable_monitoring = bool(updates["enable_monitoring"])
+        if "rx_monitor_enabled" in updates:
+            self.config.rx_monitor_enabled = bool(updates["rx_monitor_enabled"])
         if "tx_callsign" in updates and updates["tx_callsign"] is not None:
             self.config.tx_callsign = str(updates["tx_callsign"])
         if "tx_destination" in updates and updates["tx_destination"] is not None:

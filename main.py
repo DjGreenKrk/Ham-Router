@@ -67,7 +67,11 @@ async def demo_inject(router: EventRouter, aprs: AGWPEAdapter, config: DemoConfi
 async def main() -> None:
     app_config = load_config()
     state_store = StateStore()
-    setup_logging(state_store=state_store)
+    setup_logging(
+        level=app_config.log_level,
+        state_store=state_store,
+        disabled_logger_prefixes=app_config.disabled_logger_prefixes,
+    )
     log = logging.getLogger("main")
     aprs = AGWPEAdapter(app_config.agwpe)
     agwpe_server = AGWPEServerAdapter(app_config.agwpe_server)
@@ -113,6 +117,7 @@ async def main() -> None:
                 "host",
                 "port",
                 "channel",
+                "rx_monitor_enabled",
                 "tx_callsign",
                 "tx_destination",
                 "tx_path",
@@ -135,6 +140,7 @@ async def main() -> None:
                 "host",
                 "port",
                 "channel",
+                "rx_monitor_enabled",
                 "tx_callsign",
                 "tx_destination",
                 "tx_path",
