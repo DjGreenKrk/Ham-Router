@@ -550,7 +550,19 @@ def _build_index_html(title: str) -> str:
     </section>
   </main>
   <script>
-    const state = {initial};
+    const state = {{
+      ...{initial},
+      expandedAdapters: {{}},
+      refreshPauseUntil: 0,
+    }};
+
+    function pauseRefresh(ms = 5000) {{
+      state.refreshPauseUntil = Math.max(state.refreshPauseUntil, Date.now() + ms);
+    }}
+
+    function isRefreshPaused() {{
+      return Date.now() < state.refreshPauseUntil;
+    }}
 
     async function fetchJson(url, options) {{
       const response = await fetch(url, options);
@@ -562,6 +574,9 @@ def _build_index_html(title: str) -> str:
 
     function renderStatus(data) {{
       const root = document.getElementById('status-cards');
+      root.querySelectorAll('details[data-adapter]').forEach((item) => {{
+        state.expandedAdapters[item.dataset.adapter] = item.open;
+      }});
       root.innerHTML = '';
       const statuses = data.statuses || {{}};
       const controls = data.controls || {{}};
@@ -569,6 +584,10 @@ def _build_index_html(title: str) -> str:
       for (const [name, info] of Object.entries(statuses)) {{
         const card = document.createElement('details');
         card.className = 'card';
+        card.dataset.adapter = name;
+        if (state.expandedAdapters[name]) {{
+          card.open = true;
+        }}
         const control = controls[name];
         let formHtml = '';
         if (control) {{
@@ -582,10 +601,13 @@ def _build_index_html(title: str) -> str:
           formHtml = `
             <form data-adapter="${{name}}" class="adapter-form">
               ${{editable.has('enabled') ? `<label>Enabled <input data-key="enabled" type="checkbox" ${{checked}}></label>` : ''}}
+              ${{editable.has('monitor_enabled') ? `<label>Monitor Enabled <input data-key="monitor_enabled" type="checkbox" ${{config.monitor_enabled ? 'checked' : ''}}></label>` : ''}}
               ${{renderField('host', 'Host')}}
               ${{renderField('port', 'Port', 'number')}}
               ${{renderField('channel', 'Channel', 'number')}}
               ${{renderField('tx_callsign', 'TX Callsign')}}
+              ${{renderField('tx_destination', 'TX Destination')}}
+              ${{renderField('tx_path', 'TX Path')}}
               ${{renderField('destination_id', 'Destination ID')}}
               ${{renderField('aprs_channel_index', 'Mesh Channel Index', 'number')}}
               ${{renderField('position_transport_mode', 'Position Mode')}}
@@ -613,6 +635,9 @@ def _build_index_html(title: str) -> str:
             ${{formHtml || '<div class="meta">No runtime controls available for this component.</div>'}}
           </div>
         `;
+        card.addEventListener('toggle', () => {{
+          state.expandedAdapters[name] = card.open;
+        }});
         root.appendChild(card);
       }}
       const countersCard = document.createElement('div');
@@ -678,8 +703,11 @@ def _build_index_html(title: str) -> str:
       document.querySelectorAll('.adapter-form').forEach((form) => {{
         if (form.dataset.bound === '1') return;
         form.dataset.bound = '1';
+        form.addEventListener('focusin', () => pauseRefresh(15000));
+        form.addEventListener('change', () => pauseRefresh(15000));
         form.addEventListener('submit', async (event) => {{
           event.preventDefault();
+          pauseRefresh(15000);
           const name = form.dataset.adapter;
           const payload = {{}};
           form.querySelectorAll('[data-key]').forEach((input) => {{
@@ -700,6 +728,7 @@ def _build_index_html(title: str) -> str:
         if (button.dataset.bound === '1') return;
         button.dataset.bound = '1';
         button.addEventListener('click', async () => {{
+          pauseRefresh(10000);
           await reconnectAdapter(button.dataset.reconnect);
           await refresh();
         }});
@@ -707,6 +736,9 @@ def _build_index_html(title: str) -> str:
     }}
 
     async function refresh() {{
+      if (isRefreshPaused()) {{
+        return;
+      }}
       try {{
         const level = document.getElementById('log-level').value;
         const logger = document.getElementById('log-logger').value;
@@ -729,6 +761,7 @@ def _build_index_html(title: str) -> str:
 
     document.getElementById('position-form').addEventListener('submit', async (event) => {{
       event.preventDefault();
+      pauseRefresh(10000);
       const form = new FormData(event.target);
       const payload = Object.fromEntries(form.entries());
       const result = await fetchJson('/api/test/send-position', {{
@@ -742,6 +775,7 @@ def _build_index_html(title: str) -> str:
 
     document.getElementById('message-form').addEventListener('submit', async (event) => {{
       event.preventDefault();
+      pauseRefresh(10000);
       const form = new FormData(event.target);
       const payload = Object.fromEntries(form.entries());
       const result = await fetchJson('/api/test/send-message', {{

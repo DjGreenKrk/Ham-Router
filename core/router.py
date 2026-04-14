@@ -37,7 +37,12 @@ class EventRouter:
 
         self.dedup.add(event_key)
         if self.state_store:
-            self.state_store.record_event(event, stage="publish", outcome="accepted")
+            self.state_store.record_event(
+                event,
+                stage="publish",
+                adapter=self._ingress_label(event),
+                outcome="accepted",
+            )
 
         if isinstance(event, PositionEvent):
             self.log.info(
@@ -61,6 +66,10 @@ class EventRouter:
         for adapter in self.adapters:
             if adapter.source_name == event.source:
                 continue
+            if not self._is_adapter_enabled(adapter):
+                adapter_label = self._adapter_label(adapter)
+                self.log.debug("Skipping disabled adapter %s for %s event %s", adapter_label, event.kind, event.id)
+                continue
             tasks.append(asyncio.create_task(self._dispatch(adapter, event)))
 
         if tasks:
@@ -70,8 +79,7 @@ class EventRouter:
                     self.log.exception("Adapter send failed", exc_info=result)
 
     async def _dispatch(self, adapter: Adapter, event: PositionEvent | MessageEvent) -> None:
-        adapter_name = getattr(adapter, "source_name", None)
-        adapter_label = adapter_name.value if hasattr(adapter_name, "value") else str(adapter_name)
+        adapter_label = self._adapter_label(adapter)
         try:
             if isinstance(event, PositionEvent) and hasattr(adapter, "send_position"):
                 await getattr(adapter, "send_position")(event)
@@ -91,3 +99,33 @@ class EventRouter:
             if self.state_store:
                 self.state_store.record_dispatch_failure(adapter_label, event, exc)
             raise
+
+    @staticmethod
+    def _is_adapter_enabled(adapter: Adapter) -> bool:
+        config = getattr(adapter, "config", None)
+        if config is None:
+            return True
+        enabled = getattr(config, "enabled", None)
+        if enabled is None:
+            return True
+        return bool(enabled)
+
+    @staticmethod
+    def _adapter_label(adapter: Adapter) -> str:
+        config = getattr(adapter, "config", None)
+        if config is not None:
+            name = getattr(config, "name", None)
+            if name:
+                return str(name)
+        adapter_name = getattr(adapter, "source_name", None)
+        if hasattr(adapter_name, "value"):
+            return str(adapter_name.value)
+        return str(adapter_name or type(adapter).__name__)
+
+    @staticmethod
+    def _ingress_label(event: PositionEvent | MessageEvent) -> str:
+        if isinstance(event.raw, dict):
+            ingress = event.raw.get("ingress_adapter")
+            if ingress:
+                return str(ingress)
+        return event.source.value

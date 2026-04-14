@@ -130,6 +130,8 @@ class SARTrackTCPServer:
                 event = parse_line(raw)
                 if event is None:
                     continue
+                if isinstance(event.raw, dict):
+                    event.raw["ingress_adapter"] = "sartrack_tcp"
 
                 await router.publish(event)
         except (ConnectionResetError, BrokenPipeError) as exc:

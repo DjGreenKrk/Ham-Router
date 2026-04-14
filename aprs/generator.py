@@ -23,7 +23,20 @@ def _format_lon(lon: float) -> str:
     return f"{degrees:03d}{minutes:05.2f}{hemi}"
 
 
-def build_position_packet(event: PositionEvent, destination: str = "APRS") -> str:
+def _build_header(source: str, destination: str, path: str | None = None) -> str:
+    header = f"{source}>{destination}"
+    if path:
+        cleaned = path.strip()
+        if cleaned:
+            header += f",{cleaned}"
+    return header
+
+
+def build_position_packet(
+    event: PositionEvent,
+    destination: str = "APRS",
+    path: str | None = None,
+) -> str:
     if event.lat is None or event.lon is None:
         raise ValueError("Cannot build APRS position packet without lat/lon")
 
@@ -32,10 +45,15 @@ def build_position_packet(event: PositionEvent, destination: str = "APRS") -> st
         f"!{_format_lat(event.lat)}{DEFAULT_SYMBOL_TABLE}"
         f"{_format_lon(event.lon)}{DEFAULT_SYMBOL}{comment}"
     )
-    return f"{event.id}>{destination}:{payload}"
+    header = _build_header(event.id, destination, path)
+    return f"{header}:{payload}"
 
 
-def build_message_packet(event: MessageEvent, destination: str = "APRS") -> str:
+def build_message_packet(
+    event: MessageEvent,
+    destination: str = "APRS",
+    path: str | None = None,
+) -> str:
     if not event.target:
         raise ValueError("Cannot build APRS message packet without target")
     if not event.message:
@@ -46,4 +64,5 @@ def build_message_packet(event: MessageEvent, destination: str = "APRS") -> str:
     payload = f":{target}:{text}"
     if event.message_id:
         payload += f"{{{event.message_id[:5]}"
-    return f"{event.id}>{destination}:{payload}"
+    header = _build_header(event.id, destination, path)
+    return f"{header}:{payload}"

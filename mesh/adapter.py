@@ -212,6 +212,9 @@ class MeshtasticAdapter:
         await self.send_message(event)
 
     async def send_position(self, event: PositionEvent) -> None:
+        if not self.config.enabled:
+            self.log.debug("Meshtastic position send skipped: adapter disabled")
+            return
         self.log.info(
             "Meshtastic APRS position outbound id=%s name=%s lat=%s lon=%s",
             event.id,
@@ -258,6 +261,9 @@ class MeshtasticAdapter:
             self.log.warning("Meshtastic position send failed for id=%s: %s", event.id, exc)
 
     async def send_message(self, event: MessageEvent) -> None:
+        if not self.config.enabled:
+            self.log.debug("Meshtastic message send skipped: adapter disabled")
+            return
         payload = self._build_text_message(event)
         self.log.info("Meshtastic message outbound id=%s target=%s", event.id, event.target)
         self.log.debug("Meshtastic APRS message payload: %s", payload)
@@ -561,6 +567,8 @@ class MeshtasticAdapter:
         if not self.router or not self.loop:
             self.log.debug("Meshtastic RX dropped: router is not attached")
             return
+        if isinstance(event.raw, dict):
+            event.raw["ingress_adapter"] = self.config.name
         self.loop.call_soon_threadsafe(asyncio.create_task, self.router.publish(event))
 
     def _on_connection_lost(self, interface: Any = None) -> None:

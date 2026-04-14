@@ -16,3 +16,11 @@ dist/
 build/
 
 .DS_Store
+logs/gateway.log
+__pycache__/config.cpython-314.pyc
+__pycache__/main.cpython-314.pyc
+aprs/__pycache__/agwpe.cpython-314.pyc
+aprs/__pycache__/generator.cpython-314.pyc
+gui/__pycache__/server.cpython-314.pyc
+mesh/__pycache__/adapter.cpython-314.pyc
+sartrack/__pycache__/tcp_server.cpython-314.pyc

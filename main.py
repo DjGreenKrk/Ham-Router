@@ -4,10 +4,12 @@ import asyncio
 import logging
 
 from aprs.agwpe import AGWPEAdapter
+from aprs.agwpe_server import AGWPEServerAdapter
 from config import (
     DemoConfig,
     load_config,
     persist_agwpe_config,
+    persist_agwpe_server_config,
     persist_cot_config,
     persist_mesh_adapter_config,
     persist_sartrack_config,
@@ -68,6 +70,7 @@ async def main() -> None:
     setup_logging(state_store=state_store)
     log = logging.getLogger("main")
     aprs = AGWPEAdapter(app_config.agwpe)
+    agwpe_server = AGWPEServerAdapter(app_config.agwpe_server)
     mesh_adapters = []
     for mesh_config in app_config.mesh_adapters:
         mesh_config.callsign_aliases = dict(app_config.mesh_callsign_aliases)
@@ -87,6 +90,12 @@ async def main() -> None:
         log.info("Persisted SARTrack TCP config to config.py")
         return updated
 
+    async def update_agwpe_server(payload: dict[str, object]) -> dict[str, object]:
+        updated = await agwpe_server.apply_runtime_config(payload)
+        persist_agwpe_server_config(agwpe_server.config)
+        log.info("Persisted AGWPE server config to config.py")
+        return updated
+
     async def update_cot(payload: dict[str, object]) -> dict[str, object]:
         updated = await cot.apply_runtime_config(payload)
         persist_cot_config(cot.config)
@@ -99,7 +108,15 @@ async def main() -> None:
             get_config=aprs.get_runtime_config,
             update_config=update_agwpe,
             reconnect=aprs.reconnect_now,
-            editable_fields=("enabled", "host", "port", "channel", "tx_callsign"),
+            editable_fields=(
+                "enabled",
+                "host",
+                "port",
+                "channel",
+                "tx_callsign",
+                "tx_destination",
+                "tx_path",
+            ),
         ),
         "sartrack_tcp": ConnectionControl(
             name="sartrack_tcp",
@@ -107,6 +124,21 @@ async def main() -> None:
             update_config=update_sartrack,
             reconnect=sartrack.reconnect_now,
             editable_fields=("enabled", "host", "port"),
+        ),
+        "agwpe_server": ConnectionControl(
+            name="agwpe_server",
+            get_config=agwpe_server.get_runtime_config,
+            update_config=update_agwpe_server,
+            reconnect=agwpe_server.reconnect_now,
+            editable_fields=(
+                "enabled",
+                "host",
+                "port",
+                "channel",
+                "tx_callsign",
+                "tx_destination",
+                "tx_path",
+            ),
         ),
         "cot": ConnectionControl(
             name="cot",
@@ -145,8 +177,9 @@ async def main() -> None:
     )
     demo = app_config.demo
 
-    router = EventRouter(adapters=[aprs, *mesh_adapters, cot], dedup=DedupCache(), state_store=state_store)
+    router = EventRouter(adapters=[aprs, agwpe_server, *mesh_adapters, cot], dedup=DedupCache(), state_store=state_store)
     aprs.attach_state_store(state_store)
+    agwpe_server.attach_state_store(state_store)
     cot.attach_state_store(state_store)
     sartrack.attach_state_store(state_store)
     for mesh in mesh_adapters:
@@ -155,6 +188,7 @@ async def main() -> None:
 
     await asyncio.gather(*(mesh.connect() for mesh in mesh_adapters))
     await cot.connect()
+    await agwpe_server.start(router)
     await sartrack.start(router)
     await gui.start()
 
@@ -162,7 +196,7 @@ async def main() -> None:
     demo_task = asyncio.create_task(demo_inject(router, aprs, demo))
 
     log.info(
-        "Gateway started: SARTrack TCP + AGWPE reconnect loop + %s Meshtastic adapters + GUI=%s demo_enabled=%s delay=%ss",
+        "Gateway started: SARTrack TCP + AGWPE client + AGWPE server + %s Meshtastic adapters + GUI=%s demo_enabled=%s delay=%ss",
         len(mesh_adapters),
         gui.config.enabled,
         demo.demo_enabled,

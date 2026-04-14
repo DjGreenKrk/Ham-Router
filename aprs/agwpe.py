@@ -37,6 +37,8 @@ class AGWPEConfig:
     reconnect_delay: float = 3.0
     enable_monitoring: bool = True
     tx_callsign: str = "N1CALL-10"
+    tx_destination: str = "APSAR"
+    tx_path: str = "WIDE2-2"
 
 
 class AGWPEAdapter:
@@ -191,7 +193,11 @@ class AGWPEAdapter:
                 ttl=event.ttl,
                 raw=event.raw,
             )
-            frame = build_position_packet(tx_event)
+            frame = build_position_packet(
+                tx_event,
+                destination=self.config.tx_destination,
+                path=self.config.tx_path,
+            )
         else:
             if not event.target:
                 self.log.debug("AGWPE TX skipped: message event id=%s has no target", event.id)
@@ -206,12 +212,23 @@ class AGWPEAdapter:
                 ttl=event.ttl,
                 raw=event.raw,
             )
-            frame = build_message_packet(tx_event)
+            frame = build_message_packet(
+                tx_event,
+                destination=self.config.tx_destination,
+                path=self.config.tx_path,
+            )
 
         source, rest = frame.split(">", 1)
-        destination, payload = rest.split(":", 1)
+        destination_path, payload = rest.split(":", 1)
+        destination = destination_path.split(",", 1)[0]
 
         self.log.info("AGWPE TX test frame: %s", frame)
+        if "," in destination_path:
+            self.log.warning(
+                "AGWPE UNPROTO TX currently sends destination=%s only; configured path %r is kept for APRS frame formatting but not transmitted via AGWPE 'M'",
+                destination,
+                destination_path.split(",", 1)[1],
+            )
         await self._send_command(
             UNPROTO_FRAME_COMMAND,
             payload.encode("utf-8"),
@@ -241,6 +258,8 @@ class AGWPEAdapter:
             "channel": self.config.channel,
             "enable_monitoring": self.config.enable_monitoring,
             "tx_callsign": self.config.tx_callsign,
+            "tx_destination": self.config.tx_destination,
+            "tx_path": self.config.tx_path,
         }
 
     async def apply_runtime_config(self, updates: dict[str, object]) -> dict[str, object]:
@@ -256,6 +275,10 @@ class AGWPEAdapter:
             self.config.enable_monitoring = bool(updates["enable_monitoring"])
         if "tx_callsign" in updates and updates["tx_callsign"] is not None:
             self.config.tx_callsign = str(updates["tx_callsign"])
+        if "tx_destination" in updates and updates["tx_destination"] is not None:
+            self.config.tx_destination = str(updates["tx_destination"])
+        if "tx_path" in updates and updates["tx_path"] is not None:
+            self.config.tx_path = str(updates["tx_path"])
 
         await self.close()
         if self.state_store:
@@ -305,7 +328,10 @@ class AGWPEAdapter:
         self.log.debug("Decoded APRS candidate: %s", frame)
 
         try:
-            return parse_aprs_frame(frame)
+            event = parse_aprs_frame(frame)
+            if isinstance(event.raw, dict):
+                event.raw["ingress_adapter"] = "agwpe"
+            return event
         except APRSParseError as exc:
             self.log.warning("Unsupported APRS payload from Dire Wolf: %s", exc)
             return None

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from aprs.agwpe import AGWPEConfig
+from aprs.agwpe_server import AGWPEServerConfig
 from aprs.kiss import KISSConfig
 from cot.cot import CoTConfig
 from gui import GuiConfig
@@ -17,22 +18,35 @@ from sartrack.tcp_server import SARTrackTCPConfig
 # This file is the single, human-friendly place for IPs, ports, names,
 # callsigns and feature switches used by the CLI start path.
 
-AGWPE = {'enabled': True,
+AGWPE = {'enabled': False,
  'host': '127.0.0.1',
  'port': 8000,
  'channel': 0,
  'reconnect_delay': 3.0,
  'enable_monitoring': True,
- 'tx_callsign': 'N1CALL-10'}
+ 'tx_callsign': 'N1CALL-10',
+ 'tx_destination': 'APSAR',
+ 'tx_path': 'WIDE2-2'}
+
+AGWPE_SERVER = {
+    "enabled": True,
+    "host": "0.0.0.0",
+    "port": 8002,
+    "channel": 0,
+    "monitor_enabled": True,
+    "tx_callsign": "N1CALL-10",
+    "tx_destination": "APSAR",
+    "tx_path": "WIDE2-2",
+}
 
 KISS = {
     "host": "127.0.0.1",
     "port": 8001,
 }
 
-SARTRACK_TCP = {'enabled': True, 'host': '0.0.0.0', 'port': 8005}
+SARTRACK_TCP = {'enabled': False, 'host': '0.0.0.0', 'port': 8005}
 
-COT = {'enabled': True}
+COT = {'enabled': False}
 
 GUI = {
     "enabled": True,
@@ -42,7 +56,7 @@ GUI = {
 }
 
 DEMO = {
-    "demo_enabled": True,
+    "demo_enabled": False,
     "demo_delay_seconds": 10.0,
     "demo_callsign": "N1CALL-10",
     "demo_lat": 50.06143,
@@ -55,7 +69,7 @@ DEMO = {
 MESH_CALLSIGN_ALIASES = {}
 
 MESH_ADAPTERS = [{'name': 'mesh4405',
-  'enabled': True,
+  'enabled': False,
   'host': '192.168.0.117',
   'port': 4405,
   'destination_id': '^all',
@@ -113,6 +127,7 @@ class DemoConfig:
 @dataclass(slots=True)
 class GatewayConfig:
     agwpe: AGWPEConfig
+    agwpe_server: AGWPEServerConfig
     kiss: KISSConfig
     sartrack: SARTrackTCPConfig
     cot: CoTConfig
@@ -153,6 +168,18 @@ def load_config() -> GatewayConfig:
             reconnect_delay=float(AGWPE["reconnect_delay"]),
             enable_monitoring=bool(AGWPE["enable_monitoring"]),
             tx_callsign=str(AGWPE["tx_callsign"]),
+            tx_destination=str(AGWPE.get("tx_destination", "APSAR")),
+            tx_path=str(AGWPE.get("tx_path", "WIDE2-2")),
+        ),
+        agwpe_server=AGWPEServerConfig(
+            enabled=bool(AGWPE_SERVER["enabled"]),
+            host=str(AGWPE_SERVER["host"]),
+            port=int(AGWPE_SERVER["port"]),
+            channel=int(AGWPE_SERVER["channel"]),
+            monitor_enabled=bool(AGWPE_SERVER["monitor_enabled"]),
+            tx_callsign=str(AGWPE_SERVER["tx_callsign"]),
+            tx_destination=str(AGWPE_SERVER["tx_destination"]),
+            tx_path=str(AGWPE_SERVER["tx_path"]),
         ),
         kiss=KISSConfig(
             host=str(KISS["host"]),
@@ -196,8 +223,24 @@ def persist_agwpe_config(config: AGWPEConfig) -> None:
         "reconnect_delay": config.reconnect_delay,
         "enable_monitoring": config.enable_monitoring,
         "tx_callsign": config.tx_callsign,
+        "tx_destination": config.tx_destination,
+        "tx_path": config.tx_path,
     }
     _replace_top_level_assignments({"AGWPE": values})
+
+
+def persist_agwpe_server_config(config: AGWPEServerConfig) -> None:
+    values = {
+        "enabled": config.enabled,
+        "host": config.host,
+        "port": config.port,
+        "channel": config.channel,
+        "monitor_enabled": config.monitor_enabled,
+        "tx_callsign": config.tx_callsign,
+        "tx_destination": config.tx_destination,
+        "tx_path": config.tx_path,
+    }
+    _replace_top_level_assignments({"AGWPE_SERVER": values})
 
 
 def persist_sartrack_config(config: SARTrackTCPConfig) -> None:
