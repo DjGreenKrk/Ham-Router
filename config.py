@@ -8,10 +8,12 @@ from pathlib import Path
 
 from aprs.agwpe import AGWPEConfig
 from aprs.agwpe_server import AGWPEServerConfig
+from aprs.is_server import APRSISServerConfig
 from aprs.kiss import KISSConfig
 from cot.cot import CoTConfig
 from gui import GuiConfig
 from mesh.adapter import MeshtasticConfig
+from sartrack.aprs_server_client import SARTrackAPRSServerConfig
 from sartrack.tcp_server import SARTrackTCPConfig
 
 
@@ -19,7 +21,7 @@ from sartrack.tcp_server import SARTrackTCPConfig
 # This file is the single, human-friendly place for IPs, ports, names,
 # callsigns and feature switches used by the CLI start path.
 
-AGWPE = {'enabled': False,
+AGWPE = {'enabled': True,
  'host': '127.0.0.1',
  'port': 8000,
  'channel': 0,
@@ -29,18 +31,18 @@ AGWPE = {'enabled': False,
  'tx_destination': 'APSAR',
  'tx_path': 'WIDE2-2'}
 
-AGWPE_SERVER = {
-    "enabled": True,
-    "host": "0.0.0.0",
-    "port": 8002,
-    "channel": 0,
-    "rx_monitor_enabled": True,
-    "tx_send_monitor_t": True,
-    "tx_send_sartrack_v": True,
-    "tx_callsign": "N2CALL-10",
-    "tx_destination": "APSAR",
-    "tx_path": "WIDE2-2",
-}
+AGWPE_SERVER = {'enabled': False,
+ 'host': '0.0.0.0',
+ 'port': 8002,
+ 'channel': 0,
+ 'rx_monitor_enabled': True,
+ 'tx_send_monitor_t': True,
+ 'tx_send_sartrack_v': True,
+ 'tx_callsign': 'N2CALL-10',
+ 'tx_destination': 'APSAR',
+ 'tx_path': 'WIDE2-2'}
+
+APRS_IS_SERVER = {'enabled': True, 'host': '0.0.0.0', 'port': 10152, 'server_name': 'Ham Router'}
 
 KISS = {
     "host": "127.0.0.1",
@@ -48,6 +50,8 @@ KISS = {
 }
 
 SARTRACK_TCP = {'enabled': False, 'host': '0.0.0.0', 'port': 8005}
+
+SARTRACK_APRS = {"enabled": False, "host": "127.0.0.1", "port": 10152, "reconnect_delay": 5.0}
 
 COT = {'enabled': False}
 
@@ -66,7 +70,7 @@ LOGGING = {
         "status": True,
         "gui": False,
         "agwpe": True,
-        "agwpe.server": True,
+        "agwpe.server": False,
         "aprs.parser": True,
         "sartrack.tcp": False,
         "meshtastic": False,
@@ -89,7 +93,7 @@ DEMO = {
 MESH_CALLSIGN_ALIASES = {}
 
 MESH_ADAPTERS = [{'name': 'mesh4405',
-  'enabled': False,
+  'enabled': True,
   'host': '192.168.0.117',
   'port': 4405,
   'destination_id': '^all',
@@ -148,8 +152,10 @@ class DemoConfig:
 class GatewayConfig:
     agwpe: AGWPEConfig
     agwpe_server: AGWPEServerConfig
+    aprs_is_server: APRSISServerConfig
     kiss: KISSConfig
     sartrack: SARTrackTCPConfig
+    sartrack_aprs: SARTrackAPRSServerConfig
     cot: CoTConfig
     gui: GuiConfig
     demo: DemoConfig
@@ -205,6 +211,12 @@ def load_config() -> GatewayConfig:
             tx_destination=str(AGWPE_SERVER["tx_destination"]),
             tx_path=str(AGWPE_SERVER["tx_path"]),
         ),
+        aprs_is_server=APRSISServerConfig(
+            enabled=bool(APRS_IS_SERVER["enabled"]),
+            host=str(APRS_IS_SERVER["host"]),
+            port=int(APRS_IS_SERVER["port"]),
+            server_name=str(APRS_IS_SERVER.get("server_name", "Ham Router")),
+        ),
         kiss=KISSConfig(
             host=str(KISS["host"]),
             port=int(KISS["port"]),
@@ -213,6 +225,12 @@ def load_config() -> GatewayConfig:
             enabled=bool(SARTRACK_TCP["enabled"]),
             host=str(SARTRACK_TCP["host"]),
             port=int(SARTRACK_TCP["port"]),
+        ),
+        sartrack_aprs=SARTrackAPRSServerConfig(
+            enabled=bool(SARTRACK_APRS["enabled"]),
+            host=str(SARTRACK_APRS["host"]),
+            port=int(SARTRACK_APRS["port"]),
+            reconnect_delay=float(SARTRACK_APRS.get("reconnect_delay", 5.0)),
         ),
         cot=CoTConfig(
             enabled=bool(COT["enabled"]),
@@ -271,6 +289,16 @@ def persist_agwpe_server_config(config: AGWPEServerConfig) -> None:
     _replace_top_level_assignments({"AGWPE_SERVER": values})
 
 
+def persist_aprs_is_server_config(config: APRSISServerConfig) -> None:
+    values = {
+        "enabled": config.enabled,
+        "host": config.host,
+        "port": config.port,
+        "server_name": config.server_name,
+    }
+    _replace_top_level_assignments({"APRS_IS_SERVER": values})
+
+
 def persist_sartrack_config(config: SARTrackTCPConfig) -> None:
     values = {
         "enabled": config.enabled,
@@ -278,6 +306,16 @@ def persist_sartrack_config(config: SARTrackTCPConfig) -> None:
         "port": config.port,
     }
     _replace_top_level_assignments({"SARTRACK_TCP": values})
+
+
+def persist_sartrack_aprs_config(config: SARTrackAPRSServerConfig) -> None:
+    values = {
+        "enabled": config.enabled,
+        "host": config.host,
+        "port": config.port,
+        "reconnect_delay": config.reconnect_delay,
+    }
+    _replace_top_level_assignments({"SARTRACK_APRS": values})
 
 
 def persist_cot_config(config: CoTConfig) -> None:

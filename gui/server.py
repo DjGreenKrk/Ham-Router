@@ -638,6 +638,7 @@ N0CALL-10 -> SP9PET-10 ?APRSS</button>
               ${{editable.has('rx_monitor_enabled') ? `<label>AGWPE RX Monitor <input data-key="rx_monitor_enabled" type="checkbox" ${{config.rx_monitor_enabled ? 'checked' : ''}}></label>` : ''}}
               ${{renderField('host', 'Host')}}
               ${{renderField('port', 'Port', 'number')}}
+              ${{renderField('reconnect_delay', 'Reconnect Delay (s)', 'number')}}
               ${{renderField('channel', 'Channel', 'number')}}
               ${{renderField('tx_callsign', 'TX Callsign')}}
               ${{renderField('tx_destination', 'TX Destination')}}
