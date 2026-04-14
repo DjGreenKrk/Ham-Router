@@ -1,0 +1,575 @@
+translator_spec:
+  version: 1
+  purpose: "Canonical schema for Meshtastic <-> APRS <-> TAK(CoT) <-> SARTrack translation"
+
+  canonical_event:
+    meta:
+      source_format: null              # meshtastic_protobuf | aprs_text | cot_xml | sartrack_custom
+      source_subtype: null             # e.g. POSITION_APP, telemetry, chat, wx, track
+      parser_version: null
+      raw_message: null
+      raw_bytes_b64: null
+      received_at_utc: null            # ISO8601
+      message_id: null
+      correlation_id: null
+      gateway_id: null
+
+    identity:
+      uid: null                        # canonical unique ID
+      callsign: null
+      short_name: null
+      long_name: null
+      node_id: null                    # meshtastic user.id or node-num-derived ID
+      device_id: null
+      hw_model: null
+      object_type: null                # person | team | vehicle | sensor | unknown
+      affiliation: null                # friendly | neutral | hostile | unknown
+      role: null
+
+    position:
+      lat: null
+      lon: null
+      alt_m: null
+      alt_source: null                 # gps | baro | aprs_ft_converted | cot_hae | unknown
+      ce_m: null                       # circular error
+      le_m: null                       # linear error
+      precision_bits: null
+      fix_quality: null
+      sats_in_view: null
+      timestamp_utc: null              # position timestamp
+      location_source: null            # gps | manual | estimated | relayed | machine
+
+    motion:
+      speed_mps: null
+      speed_kph: null
+      course_deg: null
+      track_deg: null
+
+    comms:
+      channel_index: null
+      channel_name: null
+      portnum: null
+      hop_limit: null
+      hop_start: null
+      want_ack: null
+      want_response: null
+      priority: null
+      rx_time_utc: null
+      rx_rssi_dbm: null
+      rx_snr_db: null
+      path: []                         # APRS path
+      destination: null                # APRS destination
+      symbol_table: null               # APRS symbol table
+      symbol_code: null                # APRS symbol code
+
+    telemetry:
+      battery_pct: null
+      voltage_v: null
+      current_a: null
+      power_w: null
+      channel_utilization_pct: null
+      air_util_tx_pct: null
+      uptime_s: null
+      temperature_c: null
+      humidity_pct: null
+      pressure_hpa: null
+      gas_resistance_mohm: null
+      rainfall_1h: null
+      rainfall_24h: null
+      wind_dir_deg: null
+      wind_speed: null
+      wind_gust: null
+      analog_channels: []
+      digital_bits: null
+
+    text:
+      text: null
+      comment: null
+      remarks: null
+      status_text: null
+
+    tasking:
+      task_id: null
+      task_name: null
+      assignment: null
+      task_status: null
+      priority: null
+
+    tak:
+      cot_version: null
+      cot_type: null
+      how: null
+      access: null
+      qos: null
+      opex: null
+      stale_utc: null
+      start_utc: null
+      detail_xml: null
+      contact_callsign: null
+      contact_endpoint: null
+      tak_device: null
+      tak_platform: null
+      tak_version: null
+      tak_group_name: null
+      tak_group_role: null
+
+    sartrack:
+      record_type: null
+      local_object_id: null
+      team_id: null
+      team_name: null
+      sender: null
+      receiver: null
+      custom: null
+
+  meshtastic_source:
+    transport_packet:
+      from: null
+      to: null
+      id: null
+      channel: null
+      rx_time: null
+      rx_snr: null
+      rx_rssi: null
+      hop_limit: null
+      hop_start: null
+      want_ack: null
+      priority: null
+      decoded:
+        portnum: null
+        payload_b64: null
+        want_response: null
+
+    user_message:
+      id: null
+      long_name: null
+      short_name: null
+      hw_model: null
+
+    position_message:
+      latitude_i: null
+      longitude_i: null
+      latitude: null
+      longitude: null
+      altitude: null
+      time: null
+      location_source: null
+      precision_bits: null
+      ground_speed: null
+      ground_track: null
+      fix_quality: null
+      sats_in_view: null
+      PDOP: null
+      HDOP: null
+      VDOP: null
+
+    telemetry_message:
+      device_metrics:
+        battery_level: null
+        voltage: null
+        channel_utilization: null
+        air_util_tx: null
+        uptime_seconds: null
+
+      environment_metrics:
+        temperature: null
+        relative_humidity: null
+        barometric_pressure: null
+        gas_resistance: null
+        voltage: null
+
+      power_metrics:
+        voltage: null
+        current: null
+        power: null
+
+      local_stats:
+        uptime_seconds: null
+        channel_utilization: null
+        air_util_tx: null
+        num_packets_tx: null
+        num_packets_rx: null
+        num_packets_rx_bad: null
+        num_online_nodes: null
+        num_total_nodes: null
+
+    recognized_portnums:
+      - TEXT_MESSAGE_APP
+      - POSITION_APP
+      - NODEINFO_APP
+      - TELEMETRY_APP
+      - ROUTING_APP
+      - MAP_REPORT_APP
+      - TAK_APP
+      - TEXT_MESSAGE_COMPRESSED_APP
+
+  aprs_source:
+    envelope:
+      source_callsign: null
+      ssid: null
+      destination: null
+      path: []
+      payload: null
+
+    common:
+      data_type_identifier: null       # first payload char, e.g. ! / = @ : > T _
+      timestamp_raw: null
+      comment: null
+
+    position:
+      latitude_raw: null
+      longitude_raw: null
+      latitude: null
+      longitude: null
+      symbol_table: null
+      symbol_code: null
+      course_deg: null
+      speed_knots: null
+      altitude_ft: null
+
+    message:
+      addressee: null
+      message_text: null
+      message_id: null
+      ack_id: null
+      rej_id: null
+
+    status:
+      status_text: null
+
+    telemetry:
+      seq: null
+      analog1: null
+      analog2: null
+      analog3: null
+      analog4: null
+      analog5: null
+      digital_bits: null
+
+    weather:
+      wind_direction_deg: null
+      wind_speed: null
+      wind_gust: null
+      temperature_f: null
+      rain_1h_hundredths_in: null
+      rain_24h_hundredths_in: null
+      rain_since_midnight_hundredths_in: null
+      humidity_pct: null
+      pressure_tenths_mb: null
+
+  cot_source:
+    event:
+      version: null
+      type: null
+      access: null
+      qos: null
+      opex: null
+      uid: null
+      time: null
+      start: null
+      stale: null
+      how: null
+
+    point:
+      lat: null
+      lon: null
+      hae: null
+      ce: null
+      le: null
+
+    detail_known:
+      contact:
+        callsign: null
+        endpoint: null
+
+      track:
+        course: null
+        speed: null
+
+      status:
+        battery: null
+        readiness: null
+
+      takv:
+        device: null
+        platform: null
+        version: null
+
+      __group:
+        name: null
+        role: null
+
+      remarks: null
+
+    detail_unknown:
+      xml_passthrough: null
+
+  sartrack_custom_source:
+    record_type: null                  # position | unit | chat | task | team | status
+    id: null
+    callsign: null
+    name: null
+    team_id: null
+    team_name: null
+    lat: null
+    lon: null
+    alt_m: null
+    timestamp_utc: null
+    speed_mps: null
+    course_deg: null
+    battery_pct: null
+    signal: null
+    status: null
+    sender: null
+    receiver: null
+    message: null
+    task_id: null
+    task_name: null
+    assignment: null
+    task_status: null
+    priority: null
+    raw: null
+
+  meshtastic_to_canonical:
+    transport_packet.from: identity.device_id
+    transport_packet.id: meta.message_id
+    transport_packet.channel: comms.channel_index
+    transport_packet.decoded.portnum: comms.portnum
+    transport_packet.rx_time: comms.rx_time_utc
+    transport_packet.rx_rssi: comms.rx_rssi_dbm
+    transport_packet.rx_snr: comms.rx_snr_db
+    transport_packet.hop_limit: comms.hop_limit
+    transport_packet.hop_start: comms.hop_start
+    transport_packet.want_ack: comms.want_ack
+    transport_packet.decoded.want_response: comms.want_response
+
+    user_message.id: identity.node_id
+    user_message.long_name: identity.long_name
+    user_message.short_name: identity.short_name
+    user_message.hw_model: identity.hw_model
+
+    position_message.latitude_or_latitude_i: position.lat
+    position_message.longitude_or_longitude_i: position.lon
+    position_message.altitude: position.alt_m
+    position_message.time: position.timestamp_utc
+    position_message.location_source: position.location_source
+    position_message.precision_bits: position.precision_bits
+    position_message.ground_speed: motion.speed_mps
+    position_message.ground_track: motion.course_deg
+    position_message.fix_quality: position.fix_quality
+    position_message.sats_in_view: position.sats_in_view
+
+    telemetry_message.device_metrics.battery_level: telemetry.battery_pct
+    telemetry_message.device_metrics.voltage: telemetry.voltage_v
+    telemetry_message.device_metrics.channel_utilization: telemetry.channel_utilization_pct
+    telemetry_message.device_metrics.air_util_tx: telemetry.air_util_tx_pct
+    telemetry_message.device_metrics.uptime_seconds: telemetry.uptime_s
+
+    telemetry_message.environment_metrics.temperature: telemetry.temperature_c
+    telemetry_message.environment_metrics.relative_humidity: telemetry.humidity_pct
+    telemetry_message.environment_metrics.barometric_pressure: telemetry.pressure_hpa
+    telemetry_message.environment_metrics.gas_resistance: telemetry.gas_resistance_mohm
+
+    telemetry_message.power_metrics.voltage: telemetry.voltage_v
+    telemetry_message.power_metrics.current: telemetry.current_a
+    telemetry_message.power_metrics.power: telemetry.power_w
+
+  aprs_to_canonical:
+    envelope.source_callsign: identity.callsign
+    envelope.destination: comms.destination
+    envelope.path: comms.path
+    common.comment: text.comment
+    common.timestamp_raw: position.timestamp_utc
+
+    position.latitude: position.lat
+    position.longitude: position.lon
+    position.altitude_ft: position.alt_m
+    position.symbol_table: comms.symbol_table
+    position.symbol_code: comms.symbol_code
+    position.course_deg: motion.course_deg
+    position.speed_knots: motion.speed_mps
+
+    message.message_text: text.text
+    message.addressee: sartrack.receiver
+    message.message_id: meta.message_id
+
+    status.status_text: text.status_text
+
+    telemetry.analog1: telemetry.analog_channels[0]
+    telemetry.analog2: telemetry.analog_channels[1]
+    telemetry.analog3: telemetry.analog_channels[2]
+    telemetry.analog4: telemetry.analog_channels[3]
+    telemetry.analog5: telemetry.analog_channels[4]
+    telemetry.digital_bits: telemetry.digital_bits
+
+    weather.wind_direction_deg: telemetry.wind_dir_deg
+    weather.wind_speed: telemetry.wind_speed
+    weather.wind_gust: telemetry.wind_gust
+    weather.temperature_f: telemetry.temperature_c
+    weather.rain_1h_hundredths_in: telemetry.rainfall_1h
+    weather.rain_24h_hundredths_in: telemetry.rainfall_24h
+    weather.humidity_pct: telemetry.humidity_pct
+    weather.pressure_tenths_mb: telemetry.pressure_hpa
+
+  cot_to_canonical:
+    event.version: tak.cot_version
+    event.type: tak.cot_type
+    event.uid: identity.uid
+    event.time: position.timestamp_utc
+    event.start: tak.start_utc
+    event.stale: tak.stale_utc
+    event.how: tak.how
+    event.access: tak.access
+    event.qos: tak.qos
+    event.opex: tak.opex
+
+    point.lat: position.lat
+    point.lon: position.lon
+    point.hae: position.alt_m
+    point.ce: position.ce_m
+    point.le: position.le_m
+
+    detail_known.contact.callsign: tak.contact_callsign
+    detail_known.contact.endpoint: tak.contact_endpoint
+    detail_known.track.course: motion.course_deg
+    detail_known.track.speed: motion.speed_mps
+    detail_known.status.battery: telemetry.battery_pct
+    detail_known.takv.device: tak.tak_device
+    detail_known.takv.platform: tak.tak_platform
+    detail_known.takv.version: tak.tak_version
+    detail_known.__group.name: tak.tak_group_name
+    detail_known.__group.role: tak.tak_group_role
+    detail_known.remarks: text.remarks
+    detail_unknown.xml_passthrough: tak.detail_xml
+
+  translation_rules:
+    identity:
+      preferred_uid_order:
+        - cot.event.uid
+        - meshtastic.user.id
+        - aprs.envelope.source_callsign
+        - sartrack.id
+
+      preferred_callsign_order:
+        - aprs.envelope.source_callsign
+        - cot.detail_known.contact.callsign
+        - meshtastic.user.short_name
+        - meshtastic.user.long_name
+
+    altitude:
+      aprs_altitude_ft_to_m: true
+      cot_hae_is_meters: true
+      meshtastic_altitude_assume_meters: true
+
+    speed:
+      aprs_speed_knots_to_mps: true
+      cot_track_speed_assume_mps: true
+      meshtastic_ground_speed_preserve_raw_and_normalized: true
+
+    timestamps:
+      normalize_all_to_iso8601_utc: true
+      preserve_raw_timestamp: true
+
+    confidence_defaults:
+      default_ce_m_if_missing: 9999999
+      default_le_m_if_missing: 9999999
+
+    cot_defaults:
+      version: "2.0"
+      how_for_relayed_gateway_data: "m-r"
+      stale_offset_seconds_default: 120
+
+    aprs_defaults:
+      destination: "APRS"
+      path_default:
+        - "WIDE1-1"
+        - "WIDE2-1"
+
+    meshtastic_defaults:
+      prefer_portnum_routing:
+        POSITION_APP: position
+        TELEMETRY_APP: telemetry
+        TEXT_MESSAGE_APP: text
+        NODEINFO_APP: identity
+        ROUTING_APP: routing
+
+    lossiness:
+      aprs_cannot_natively_carry:
+        - cot_access
+        - cot_qos
+        - cot_opex
+        - rich_detail_xml
+        - meshtastic_rx_rssi
+        - meshtastic_rx_snr
+        - hop_limit
+        - hop_start
+      store_extra_in_comment_or_remarks: true
+
+  codex_target_interfaces:
+    parse_meshtastic_packet:
+      input: "protobuf bytes or already-decoded dict"
+      output: "canonical_event"
+
+    parse_aprs_frame:
+      input: "single APRS text frame"
+      output: "canonical_event"
+
+    parse_cot_xml:
+      input: "CoT XML string"
+      output: "canonical_event"
+
+    parse_sartrack_record:
+      input: "JSON/object matching sartrack_custom_source"
+      output: "canonical_event"
+
+    encode_to_meshtastic:
+      input: "canonical_event + target portnum"
+      output: "protobuf bytes or meshtastic dict"
+
+    encode_to_aprs:
+      input: "canonical_event + aprs_mode(position|message|status|telemetry|weather)"
+      output: "APRS text frame"
+
+    encode_to_cot:
+      input: "canonical_event"
+      output: "CoT XML string"
+
+  required_for_position_translation:
+    canonical:
+      - identity.uid_or_callsign
+      - position.lat
+      - position.lon
+
+  required_for_cot_output:
+    - event.version
+    - event.type
+    - event.uid
+    - event.time
+    - event.start
+    - event.stale
+    - event.how
+    - point.lat
+    - point.lon
+    - point.hae
+    - point.ce
+    - point.le
+
+  required_for_aprs_position_output:
+    - identity.callsign
+    - position.lat
+    - position.lon
+    - comms.symbol_table
+    - comms.symbol_code
+
+  codex_prompt:
+    - "Build a bidirectional translator/parser using this canonical schema."
+    - "Support inputs: Meshtastic protobuf/dict packets, APRS text frames, TAK/CoT XML events, local SARTrack JSON records."
+    - "Normalize everything into canonical_event."
+    - "Preserve both raw/original fields and normalized fields."
+    - "Be loss-aware: when target format cannot represent a field natively, preserve it in remarks/comment/detail passthrough."
+    - "Implement parse_meshtastic_packet(), parse_aprs_frame(), parse_cot_xml(), parse_sartrack_record(), encode_to_meshtastic(), encode_to_aprs(), encode_to_cot()."
+    - "Add unit conversions: APRS altitude ft <-> meters, APRS speed knots <-> m/s, weather temperature F <-> C if needed."
+    - "Use sensible defaults: CoT version=2.0, CoT how='m-r' for relayed gateway data, CoT stale=time+120s if missing, ce/le=9999999 when unknown."
+    - "Keep unknown CoT detail XML in passthrough."
+    - "Keep unknown Meshtastic protobuf payload as raw_bytes_b64."
+    - "Return structured parse errors; never crash on malformed packets."
