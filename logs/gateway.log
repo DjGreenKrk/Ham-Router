@@ -3942,3 +3942,875 @@
 2026-04-14 21:35:37,209 | DEBUG    | gui | GUI request completed GET /api/status status=200
 2026-04-14 21:35:37,210 | DEBUG    | gui | GUI request completed GET /api/events/recent status=200
 2026-04-14 21:35:37,211 | DEBUG    | gui | GUI request completed GET /api/logs status=200
+2026-04-14 21:35:40,205 | DEBUG    | gui | GUI request started GET /api/status
+2026-04-14 21:35:40,206 | DEBUG    | gui | GUI status snapshot prepared: 8 components
+2026-04-14 21:35:40,207 | DEBUG    | gui | GUI request started GET /api/events/recent
+2026-04-14 21:35:40,209 | DEBUG    | gui | GUI recent events endpoint returned 24 items
+2026-04-14 21:35:40,211 | DEBUG    | gui | GUI request started GET /api/logs
+2026-04-14 21:35:40,211 | DEBUG    | gui | GUI request completed GET /api/status status=200
+2026-04-14 21:35:40,214 | DEBUG    | gui | GUI logs endpoint returned 80 items level=None logger=None
+2026-04-14 21:35:40,216 | DEBUG    | gui | GUI request completed GET /api/events/recent status=200
+2026-04-14 21:35:40,217 | DEBUG    | gui | GUI request completed GET /api/logs status=200
+2026-04-14 21:35:40,617 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:35:40,617 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:35:40,623 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:35:43,204 | DEBUG    | gui | GUI request started GET /api/status
+2026-04-14 21:35:43,205 | DEBUG    | gui | GUI status snapshot prepared: 8 components
+2026-04-14 21:35:43,206 | DEBUG    | gui | GUI request started GET /api/events/recent
+2026-04-14 21:35:43,207 | DEBUG    | gui | GUI recent events endpoint returned 24 items
+2026-04-14 21:35:43,208 | DEBUG    | gui | GUI request started GET /api/logs
+2026-04-14 21:35:43,209 | DEBUG    | gui | GUI request completed GET /api/status status=200
+2026-04-14 21:35:43,210 | DEBUG    | gui | GUI logs endpoint returned 80 items level=None logger=None
+2026-04-14 21:35:43,211 | DEBUG    | gui | GUI request completed GET /api/events/recent status=200
+2026-04-14 21:35:43,212 | DEBUG    | gui | GUI request completed GET /api/logs status=200
+2026-04-14 21:35:43,224 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:35:43,225 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 2633098702
+2026-04-14 21:35:43,225 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\xce\xcb\xc7\xe7\t'
+2026-04-14 21:35:43,226 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:35:43,226 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:35:43,227 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:35:43,227 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:35:43,227 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:35:43,228 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:35:43,229 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:35:43,229 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 91)
+2026-04-14 21:35:46,204 | DEBUG    | gui | GUI request started GET /api/status
+2026-04-14 21:35:46,205 | DEBUG    | gui | GUI status snapshot prepared: 8 components
+2026-04-14 21:35:46,206 | DEBUG    | gui | GUI request started GET /api/events/recent
+2026-04-14 21:35:46,207 | DEBUG    | gui | GUI recent events endpoint returned 24 items
+2026-04-14 21:35:46,208 | DEBUG    | gui | GUI request started GET /api/logs
+2026-04-14 21:35:46,208 | DEBUG    | gui | GUI request completed GET /api/status status=200
+2026-04-14 21:35:46,210 | DEBUG    | gui | GUI logs endpoint returned 80 items level=None logger=None
+2026-04-14 21:35:46,211 | DEBUG    | gui | GUI request completed GET /api/events/recent status=200
+2026-04-14 21:35:46,213 | DEBUG    | gui | GUI request completed GET /api/logs status=200
+2026-04-14 21:35:49,203 | DEBUG    | gui | GUI request started GET /api/status
+2026-04-14 21:35:49,204 | DEBUG    | gui | GUI status snapshot prepared: 8 components
+2026-04-14 21:35:49,204 | DEBUG    | gui | GUI request started GET /api/events/recent
+2026-04-14 21:35:49,205 | DEBUG    | gui | GUI recent events endpoint returned 24 items
+2026-04-14 21:35:49,206 | DEBUG    | gui | GUI request started GET /api/logs
+2026-04-14 21:35:49,206 | DEBUG    | gui | GUI request completed GET /api/status status=200
+2026-04-14 21:35:49,207 | DEBUG    | gui | GUI logs endpoint returned 80 items level=None logger=None
+2026-04-14 21:35:49,208 | DEBUG    | gui | GUI request completed GET /api/events/recent status=200
+2026-04-14 21:35:49,208 | DEBUG    | gui | GUI request completed GET /api/logs status=200
+2026-04-14 21:35:52,937 | DEBUG    | gui | GUI request started GET /api/status
+2026-04-14 21:35:52,938 | DEBUG    | gui | GUI status snapshot prepared: 8 components
+2026-04-14 21:35:52,938 | DEBUG    | gui | GUI request completed GET /api/status status=200
+2026-04-14 21:35:52,939 | DEBUG    | gui | GUI request started GET /api/events/recent
+2026-04-14 21:35:52,941 | DEBUG    | gui | GUI recent events endpoint returned 24 items
+2026-04-14 21:35:52,941 | DEBUG    | gui | GUI request started GET /api/logs
+2026-04-14 21:35:52,942 | DEBUG    | gui | GUI logs endpoint returned 80 items level=None logger=None
+2026-04-14 21:35:52,943 | DEBUG    | gui | GUI request completed GET /api/events/recent status=200
+2026-04-14 21:35:52,943 | DEBUG    | gui | GUI request completed GET /api/logs status=200
+2026-04-14 21:35:53,230 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:35:53,230 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:35:53,234 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:35:55,836 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:35:55,836 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 813120353
+2026-04-14 21:35:55,837 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:35:55,837 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\xe1\xf6\xdc\x83\x03'
+2026-04-14 21:35:55,838 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:35:55,838 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:35:55,839 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:35:55,839 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:35:55,839 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:35:55,840 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:35:55,840 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 92)
+2026-04-14 21:36:05,842 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:36:05,842 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:36:05,846 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:36:08,449 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:36:08,449 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 3796998211
+2026-04-14 21:36:08,450 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\xc3\xb0\xc6\x92\x0e'
+2026-04-14 21:36:08,450 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:36:08,450 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:36:08,451 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:36:08,451 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:36:08,451 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:36:08,451 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:36:08,451 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:36:08,452 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 93)
+2026-04-14 21:36:18,453 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:36:18,454 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:36:18,460 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:36:21,062 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:36:21,062 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 3920780466
+2026-04-14 21:36:21,063 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:36:21,063 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\xb2\xb9\xc9\xcd\x0e'
+2026-04-14 21:36:21,063 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:36:21,064 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:36:21,064 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:36:21,065 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:36:21,065 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:36:21,065 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:36:21,065 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 94)
+2026-04-14 21:36:30,209 | DEBUG    | gui | GUI request started GET /api/status
+2026-04-14 21:36:30,210 | DEBUG    | gui | GUI status snapshot prepared: 8 components
+2026-04-14 21:36:30,211 | DEBUG    | gui | GUI request completed GET /api/status status=200
+2026-04-14 21:36:30,213 | DEBUG    | gui | GUI request started GET /api/events/recent
+2026-04-14 21:36:30,214 | DEBUG    | gui | GUI recent events endpoint returned 24 items
+2026-04-14 21:36:30,216 | DEBUG    | gui | GUI request completed GET /api/events/recent status=200
+2026-04-14 21:36:30,217 | DEBUG    | gui | GUI request started GET /api/logs
+2026-04-14 21:36:30,218 | DEBUG    | gui | GUI logs endpoint returned 80 items level=None logger=None
+2026-04-14 21:36:30,219 | DEBUG    | gui | GUI request completed GET /api/logs status=200
+2026-04-14 21:36:31,066 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:36:31,067 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:36:31,071 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:36:33,674 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:36:33,674 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 1127781986
+2026-04-14 21:36:33,675 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\xe2\xac\xe2\x99\x04'
+2026-04-14 21:36:33,675 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:36:33,676 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:36:33,677 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:36:33,678 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:36:33,677 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:36:33,678 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:36:33,679 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:36:33,679 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 95)
+2026-04-14 21:36:43,681 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:36:43,681 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:36:43,685 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:36:46,286 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:36:46,286 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 3580947958
+2026-04-14 21:36:46,287 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:36:46,287 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\xf6\xdb\xc3\xab\r'
+2026-04-14 21:36:46,287 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:36:46,288 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:36:46,288 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:36:46,288 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:36:46,289 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:36:46,289 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:36:46,289 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 96)
+2026-04-14 21:36:56,291 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:36:56,291 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:36:56,296 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:36:58,898 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:36:58,898 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 1466293929
+2026-04-14 21:36:58,899 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\xa9\xbd\x97\xbb\x05'
+2026-04-14 21:36:58,899 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:36:58,900 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:36:58,900 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:36:58,901 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:36:58,901 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:36:58,902 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:36:58,902 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:36:58,902 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 97)
+2026-04-14 21:37:08,903 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:37:08,904 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:37:08,908 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:37:11,509 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:37:11,510 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:37:11,511 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:37:11,510 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 1050074612
+2026-04-14 21:37:11,511 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:37:11,511 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\xf4\xbb\xdb\xf4\x03'
+2026-04-14 21:37:11,513 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:37:11,513 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:37:11,513 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:37:11,513 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:37:11,514 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 98)
+2026-04-14 21:37:21,514 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:37:21,515 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:37:21,519 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:37:24,121 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:37:24,121 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 1698428211
+2026-04-14 21:37:24,122 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\xb3\xea\xef\xa9\x06'
+2026-04-14 21:37:24,122 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:37:24,123 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:37:24,123 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:37:24,123 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:37:24,124 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:37:24,124 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:37:24,124 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:37:24,124 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 99)
+2026-04-14 21:37:30,207 | DEBUG    | gui | GUI request started GET /api/status
+2026-04-14 21:37:30,209 | DEBUG    | gui | GUI status snapshot prepared: 8 components
+2026-04-14 21:37:30,211 | DEBUG    | gui | GUI request completed GET /api/status status=200
+2026-04-14 21:37:30,213 | DEBUG    | gui | GUI request started GET /api/events/recent
+2026-04-14 21:37:30,216 | DEBUG    | gui | GUI recent events endpoint returned 24 items
+2026-04-14 21:37:30,218 | DEBUG    | gui | GUI request started GET /api/logs
+2026-04-14 21:37:30,226 | DEBUG    | gui | GUI logs endpoint returned 80 items level=None logger=None
+2026-04-14 21:37:30,228 | DEBUG    | gui | GUI request completed GET /api/events/recent status=200
+2026-04-14 21:37:30,230 | DEBUG    | gui | GUI request completed GET /api/logs status=200
+2026-04-14 21:37:34,126 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:37:34,126 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:37:34,131 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:37:36,734 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:37:36,735 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:37:36,734 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 1324531265
+2026-04-14 21:37:36,735 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\xc1\xfc\xca\xf7\x04'
+2026-04-14 21:37:36,736 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:37:36,735 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:37:36,737 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:37:36,737 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:37:36,738 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:37:36,739 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:37:36,739 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 100)
+2026-04-14 21:37:46,740 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:37:46,741 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:37:46,746 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:37:49,349 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:37:49,349 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 533923165
+2026-04-14 21:37:49,350 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:37:49,351 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\xdd\x8a\xcc\xfe\x01'
+2026-04-14 21:37:49,351 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:37:49,352 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:37:49,352 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:37:49,353 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:37:49,353 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:37:49,354 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:37:49,354 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 101)
+2026-04-14 21:37:59,356 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:37:59,356 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:37:59,361 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:38:01,964 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:38:01,964 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 2029445569
+2026-04-14 21:38:01,965 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\xc1\xc3\xdb\xc7\x07'
+2026-04-14 21:38:01,964 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:38:01,965 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:38:01,966 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:38:01,966 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:38:01,967 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:38:01,967 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:38:01,967 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:38:01,968 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 102)
+2026-04-14 21:38:11,970 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:38:11,970 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:38:11,976 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:38:14,578 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:38:14,578 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 2342844904
+2026-04-14 21:38:14,579 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:38:14,579 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:38:14,579 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:38:14,579 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\xe8\xf3\x93\xdd\x08'
+2026-04-14 21:38:14,580 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:38:14,580 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:38:14,580 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:38:14,581 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:38:14,581 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 103)
+2026-04-14 21:38:24,581 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:38:24,582 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:38:24,586 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:38:27,188 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:38:27,188 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 2237586047
+2026-04-14 21:38:27,188 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:38:27,189 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\xff\xb4\xfb\xaa\x08'
+2026-04-14 21:38:27,189 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:38:27,190 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:38:27,190 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:38:27,191 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:38:27,191 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:38:27,191 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:38:27,191 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 104)
+2026-04-14 21:38:30,205 | DEBUG    | gui | GUI request started GET /api/status
+2026-04-14 21:38:30,205 | DEBUG    | gui | GUI status snapshot prepared: 8 components
+2026-04-14 21:38:30,207 | DEBUG    | gui | GUI request completed GET /api/status status=200
+2026-04-14 21:38:30,207 | DEBUG    | gui | GUI request started GET /api/events/recent
+2026-04-14 21:38:30,208 | DEBUG    | gui | GUI recent events endpoint returned 24 items
+2026-04-14 21:38:30,209 | DEBUG    | gui | GUI request started GET /api/logs
+2026-04-14 21:38:30,210 | DEBUG    | gui | GUI logs endpoint returned 80 items level=None logger=None
+2026-04-14 21:38:30,211 | DEBUG    | gui | GUI request completed GET /api/events/recent status=200
+2026-04-14 21:38:30,212 | DEBUG    | gui | GUI request completed GET /api/logs status=200
+2026-04-14 21:38:37,193 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:38:37,193 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:38:37,196 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:38:39,799 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:38:39,799 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 2528725687
+2026-04-14 21:38:39,800 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\xb7\x95\xe5\xb5\t'
+2026-04-14 21:38:39,799 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:38:39,800 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:38:39,801 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:38:39,801 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:38:39,801 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:38:39,802 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:38:39,802 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:38:39,802 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 105)
+2026-04-14 21:38:49,804 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:38:49,804 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:38:49,808 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:38:52,410 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:38:52,411 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 2634540363
+2026-04-14 21:38:52,411 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\xcb\xca\x9f\xe8\t'
+2026-04-14 21:38:52,411 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:38:52,412 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:38:52,412 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:38:52,413 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:38:52,413 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:38:52,413 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:38:52,414 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:38:52,414 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 106)
+2026-04-14 21:39:02,423 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:39:02,431 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:39:02,438 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:39:05,041 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:39:05,042 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 404156385
+2026-04-14 21:39:05,042 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:39:05,043 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:39:05,043 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\xe1\xdf\xdb\xc0\x01'
+2026-04-14 21:39:05,044 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:39:05,045 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:39:05,045 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:39:05,046 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:39:05,046 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:39:05,046 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 107)
+2026-04-14 21:39:15,048 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:39:15,049 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:39:15,053 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:39:17,656 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:39:17,657 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:39:17,657 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:39:17,657 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 4000248945
+2026-04-14 21:39:17,658 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\xf1\xe8\xbb\xf3\x0e'
+2026-04-14 21:39:17,657 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:39:17,659 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:39:17,659 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:39:17,659 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:39:17,660 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:39:17,660 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 108)
+2026-04-14 21:39:27,661 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:39:27,661 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:39:27,665 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:39:30,208 | DEBUG    | gui | GUI request started GET /api/status
+2026-04-14 21:39:30,209 | DEBUG    | gui | GUI status snapshot prepared: 8 components
+2026-04-14 21:39:30,211 | DEBUG    | gui | GUI request completed GET /api/status status=200
+2026-04-14 21:39:30,214 | DEBUG    | gui | GUI request started GET /api/events/recent
+2026-04-14 21:39:30,218 | DEBUG    | gui | GUI recent events endpoint returned 24 items
+2026-04-14 21:39:30,220 | DEBUG    | gui | GUI request started GET /api/logs
+2026-04-14 21:39:30,221 | DEBUG    | gui | GUI logs endpoint returned 80 items level=None logger=None
+2026-04-14 21:39:30,222 | DEBUG    | gui | GUI request completed GET /api/events/recent status=200
+2026-04-14 21:39:30,223 | DEBUG    | gui | GUI request completed GET /api/logs status=200
+2026-04-14 21:39:30,271 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:39:30,272 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 2921206601
+2026-04-14 21:39:30,276 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:39:30,276 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\xc9\xa6\xf8\xf0\n'
+2026-04-14 21:39:30,277 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:39:30,279 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:39:30,280 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:39:30,281 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:39:30,284 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:39:30,286 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:39:30,287 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 109)
+2026-04-14 21:39:40,288 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:39:40,289 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:39:40,293 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:39:42,895 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:39:42,896 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 1673320054
+2026-04-14 21:39:42,896 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:39:42,897 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:39:42,897 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\xf6\xac\xf3\x9d\x06'
+2026-04-14 21:39:42,898 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:39:42,899 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:39:42,899 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:39:42,899 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:39:42,899 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:39:42,899 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 110)
+2026-04-14 21:39:52,900 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:39:52,901 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:39:52,907 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:39:55,510 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:39:55,511 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:39:55,511 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:39:55,511 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:39:55,511 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 2069525736
+2026-04-14 21:39:55,512 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\xe8\xe9\xe9\xda\x07'
+2026-04-14 21:39:55,512 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:39:55,512 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:39:55,513 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:39:55,513 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:39:55,513 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 111)
+2026-04-14 21:40:05,515 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:40:05,515 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:40:05,521 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:40:08,124 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:40:08,124 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 2460204638
+2026-04-14 21:40:08,125 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:40:08,125 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\xde\xfc\x8e\x95\t'
+2026-04-14 21:40:08,125 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:40:08,126 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:40:08,127 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:40:08,127 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:40:08,127 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:40:08,128 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:40:08,128 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 112)
+2026-04-14 21:40:18,129 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:40:18,130 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:40:18,135 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:40:20,736 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:40:20,737 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 914557165
+2026-04-14 21:40:20,737 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\xed\x91\x8c\xb4\x03'
+2026-04-14 21:40:20,737 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:40:20,738 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:40:20,738 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:40:20,738 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:40:20,739 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:40:20,739 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:40:20,739 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:40:20,739 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 113)
+2026-04-14 21:40:30,213 | DEBUG    | gui | GUI request started GET /api/status
+2026-04-14 21:40:30,214 | DEBUG    | gui | GUI request started GET /api/events/recent
+2026-04-14 21:40:30,214 | DEBUG    | gui | GUI status snapshot prepared: 8 components
+2026-04-14 21:40:30,217 | DEBUG    | gui | GUI recent events endpoint returned 24 items
+2026-04-14 21:40:30,218 | DEBUG    | gui | GUI request completed GET /api/status status=200
+2026-04-14 21:40:30,219 | DEBUG    | gui | GUI request completed GET /api/events/recent status=200
+2026-04-14 21:40:30,221 | DEBUG    | gui | GUI request started GET /api/logs
+2026-04-14 21:40:30,222 | DEBUG    | gui | GUI logs endpoint returned 80 items level=None logger=None
+2026-04-14 21:40:30,224 | DEBUG    | gui | GUI request completed GET /api/logs status=200
+2026-04-14 21:40:30,740 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:40:30,740 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:40:30,743 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:40:33,345 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:40:33,346 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 4076361227
+2026-04-14 21:40:33,346 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:40:33,347 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:40:33,347 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:40:33,347 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\x8b\xac\xe1\x97\x0f'
+2026-04-14 21:40:33,348 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:40:33,348 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:40:33,349 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:40:33,349 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:40:33,349 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 114)
+2026-04-14 21:40:43,351 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:40:43,352 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:40:43,355 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:40:45,959 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:40:45,959 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 3503310843
+2026-04-14 21:40:45,959 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\xfb\x8f\xc1\x86\r'
+2026-04-14 21:40:45,960 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:40:45,960 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:40:45,961 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:40:45,961 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:40:45,961 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:40:45,962 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:40:45,962 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:40:45,963 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 115)
+2026-04-14 21:40:55,964 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:40:55,964 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:40:55,969 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:40:58,571 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:40:58,571 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 112220085
+2026-04-14 21:40:58,572 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:40:58,572 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x05' b:b'\x18\xb5\xaf\xc15'
+2026-04-14 21:40:58,572 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:40:58,573 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:40:58,573 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:40:58,573 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:40:58,574 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:40:58,574 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:40:58,574 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 116)
+2026-04-14 21:41:08,575 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:41:08,575 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:41:08,579 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:41:11,181 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:41:11,181 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 775972334
+2026-04-14 21:41:11,181 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:41:11,182 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\xee\xcb\x81\xf2\x02'
+2026-04-14 21:41:11,182 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:41:11,182 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:41:11,183 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:41:11,183 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:41:11,183 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:41:11,183 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:41:11,184 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 117)
+2026-04-14 21:41:16,311 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:41:16,311 | INFO     | meshtastic.mesh4404 | Meshtastic adapter disabled
+2026-04-14 21:41:16,312 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:41:16,312 | INFO     | meshtastic.mesh4406 | Meshtastic adapter disabled
+2026-04-14 21:41:16,317 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:41:18,920 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:41:18,920 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 2067894676
+2026-04-14 21:41:18,921 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\x94\xa3\x86\xda\x07'
+2026-04-14 21:41:18,921 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:41:18,922 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:41:18,923 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:41:18,929 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:41:18,931 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:41:18,932 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:41:18,932 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:41:18,933 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 2.0 seconds (attempt 1)
+2026-04-14 21:41:18,933 | INFO     | cot | CoT adapter stub ready
+2026-04-14 21:41:18,934 | INFO     | sartrack.tcp | SARTrack TCP server listening on ('0.0.0.0', 8005)
+2026-04-14 21:41:19,128 | INFO     | gui | GUI available on http://127.0.0.1:8080
+2026-04-14 21:41:19,129 | INFO     | main | Gateway started: SARTrack TCP + AGWPE reconnect loop + 3 Meshtastic adapters + GUI=True demo_enabled=True delay=10.0s
+2026-04-14 21:41:19,274 | INFO     | agwpe | Connecting to AGWPE 127.0.0.1:8000
+2026-04-14 21:41:19,275 | INFO     | agwpe | Connected to AGWPE
+2026-04-14 21:41:19,276 | INFO     | agwpe | Enabled AGWPE monitoring on channel 0
+2026-04-14 21:41:19,553 | DEBUG    | gui | GUI request started GET /api/status
+2026-04-14 21:41:19,556 | DEBUG    | gui | GUI status snapshot prepared: 7 components
+2026-04-14 21:41:19,561 | DEBUG    | gui | GUI request completed GET /api/status status=200
+2026-04-14 21:41:19,564 | DEBUG    | gui | GUI request started GET /api/events/recent
+2026-04-14 21:41:19,567 | DEBUG    | gui | GUI recent events endpoint returned 0 items
+2026-04-14 21:41:19,569 | DEBUG    | gui | GUI request started GET /api/logs
+2026-04-14 21:41:19,573 | DEBUG    | gui | GUI logs endpoint returned 29 items level=None logger=None
+2026-04-14 21:41:19,575 | DEBUG    | gui | GUI request completed GET /api/events/recent status=200
+2026-04-14 21:41:19,579 | DEBUG    | gui | GUI request completed GET /api/logs status=200
+2026-04-14 21:41:20,843 | DEBUG    | gui | GUI request started GET /
+2026-04-14 21:41:20,843 | DEBUG    | gui | GUI rendering index page
+2026-04-14 21:41:20,844 | DEBUG    | gui | GUI request completed GET / status=200
+2026-04-14 21:41:20,876 | DEBUG    | gui | GUI request started GET /api/status
+2026-04-14 21:41:20,878 | DEBUG    | gui | GUI status snapshot prepared: 7 components
+2026-04-14 21:41:20,879 | DEBUG    | gui | GUI request started GET /api/events/recent
+2026-04-14 21:41:20,879 | DEBUG    | gui | GUI request started GET /api/logs
+2026-04-14 21:41:20,880 | DEBUG    | gui | GUI recent events endpoint returned 0 items
+2026-04-14 21:41:20,881 | DEBUG    | gui | GUI logs endpoint returned 40 items level=None logger=None
+2026-04-14 21:41:20,882 | DEBUG    | gui | GUI request completed GET /api/status status=200
+2026-04-14 21:41:20,883 | DEBUG    | gui | GUI request completed GET /api/events/recent status=200
+2026-04-14 21:41:20,885 | DEBUG    | gui | GUI request completed GET /api/logs status=200
+2026-04-14 21:41:20,934 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:41:20,935 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:41:20,940 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:41:23,469 | INFO     | sartrack.tcp | SARTrack client connected: ('127.0.0.1', 50688)
+2026-04-14 21:41:23,543 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:41:23,543 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 1960527238
+2026-04-14 21:41:23,544 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:41:23,544 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\x86\x8b\xed\xa6\x07'
+2026-04-14 21:41:23,545 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:41:23,545 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:41:23,546 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:41:23,546 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:41:23,546 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:41:23,547 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:41:23,547 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 5.0 seconds (attempt 2)
+2026-04-14 21:41:23,867 | DEBUG    | gui | GUI request started GET /api/status
+2026-04-14 21:41:23,868 | DEBUG    | gui | GUI status snapshot prepared: 8 components
+2026-04-14 21:41:23,869 | DEBUG    | gui | GUI request started GET /api/events/recent
+2026-04-14 21:41:23,869 | DEBUG    | gui | GUI request started GET /api/logs
+2026-04-14 21:41:23,870 | DEBUG    | gui | GUI recent events endpoint returned 0 items
+2026-04-14 21:41:23,870 | DEBUG    | gui | GUI logs endpoint returned 64 items level=None logger=None
+2026-04-14 21:41:23,871 | DEBUG    | gui | GUI request completed GET /api/status status=200
+2026-04-14 21:41:23,872 | DEBUG    | gui | GUI request completed GET /api/events/recent status=200
+2026-04-14 21:41:23,873 | DEBUG    | gui | GUI request completed GET /api/logs status=200
+2026-04-14 21:41:26,867 | DEBUG    | gui | GUI request started GET /api/status
+2026-04-14 21:41:26,868 | DEBUG    | gui | GUI status snapshot prepared: 8 components
+2026-04-14 21:41:26,869 | DEBUG    | gui | GUI request started GET /api/events/recent
+2026-04-14 21:41:26,869 | DEBUG    | gui | GUI request started GET /api/logs
+2026-04-14 21:41:26,869 | DEBUG    | gui | GUI recent events endpoint returned 0 items
+2026-04-14 21:41:26,870 | DEBUG    | gui | GUI logs endpoint returned 73 items level=None logger=None
+2026-04-14 21:41:26,871 | DEBUG    | gui | GUI request completed GET /api/status status=200
+2026-04-14 21:41:26,871 | DEBUG    | gui | GUI request completed GET /api/events/recent status=200
+2026-04-14 21:41:26,872 | DEBUG    | gui | GUI request completed GET /api/logs status=200
+2026-04-14 21:41:28,548 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:41:28,548 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:41:28,551 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:41:29,275 | INFO     | router | Routing position id=N1CALL-10 source=sartrack lat=50.06143 lon=19.93658 msg='demo position'
+2026-04-14 21:41:29,276 | INFO     | agwpe | Registering AGWPE callsign N1CALL-10
+2026-04-14 21:41:29,276 | INFO     | agwpe | AGWPE TX test frame: N1CALL-10>APRS:!5003.69N/01956.19E>demo position
+2026-04-14 21:41:29,277 | INFO     | meshtastic.mesh4405 | Meshtastic APRS position outbound id=N1CALL-10 name=None lat=50.06143 lon=19.93658
+2026-04-14 21:41:29,277 | WARNING  | meshtastic.mesh4405 | Meshtastic position send skipped: no active interface
+2026-04-14 21:41:29,277 | INFO     | meshtastic.mesh4404 | Meshtastic APRS position outbound id=N1CALL-10 name=None lat=50.06143 lon=19.93658
+2026-04-14 21:41:29,277 | WARNING  | meshtastic.mesh4404 | Meshtastic position send skipped: no active interface
+2026-04-14 21:41:29,278 | INFO     | meshtastic.mesh4406 | Meshtastic APRS position outbound id=N1CALL-10 name=None lat=50.06143 lon=19.93658
+2026-04-14 21:41:29,278 | WARNING  | meshtastic.mesh4406 | Meshtastic position send skipped: no active interface
+2026-04-14 21:41:29,278 | DEBUG    | cot | CoT canonical event created format=cot_xml subtype=position uid=N1CALL-10 lat=50.06143 lon=19.93658
+2026-04-14 21:41:29,278 | DEBUG    | cot | CoT canonical -> xml source=N1CALL-10 lat=50.06143 lon=19.93658 type=a-f-G-U-C
+2026-04-14 21:41:29,279 | INFO     | cot | CoT stub send: <event version="2.0" uid="N1CALL-10" type="a-f-G-U-C" time="2026-04-14T19:41:29Z" start="2026-04-14T19:41:29Z" stale="2026-04-14T19:41:59Z" how="m-g"><point lat="50.06143" lon="19.93658" hae="0" ce="9999999" le="9999999" /><detail><remarks>demo position</remarks></detail></event>
+2026-04-14 21:41:29,279 | INFO     | router | Routing message id=N1CALL-10 source=sartrack target=TEAM-2 msg='demo message to mesh'
+2026-04-14 21:41:29,280 | DEBUG    | agwpe | AGWPE RX kind=X port=0 from=N1CALL-10 to= pid=0x00 len=1
+2026-04-14 21:41:29,280 | DEBUG    | agwpe | Ignoring AGWPE frame kind=X
+2026-04-14 21:41:29,280 | INFO     | agwpe | AGWPE TX test frame: N1CALL-10>APRS::TEAM-2   :demo message to mesh
+2026-04-14 21:41:29,281 | INFO     | meshtastic.mesh4405 | Meshtastic message outbound id=N1CALL-10 target=TEAM-2
+2026-04-14 21:41:29,281 | DEBUG    | meshtastic.mesh4405 | Meshtastic APRS message payload: [APRS N1CALL-10->TEAM-2] demo message to mesh
+2026-04-14 21:41:29,281 | WARNING  | meshtastic.mesh4405 | Meshtastic message send skipped: no active interface
+2026-04-14 21:41:29,281 | INFO     | meshtastic.mesh4404 | Meshtastic message outbound id=N1CALL-10 target=TEAM-2
+2026-04-14 21:41:29,281 | DEBUG    | meshtastic.mesh4404 | Meshtastic APRS message payload: [APRS N1CALL-10->TEAM-2] demo message to mesh
+2026-04-14 21:41:29,281 | WARNING  | meshtastic.mesh4404 | Meshtastic message send skipped: no active interface
+2026-04-14 21:41:29,282 | INFO     | meshtastic.mesh4406 | Meshtastic message outbound id=N1CALL-10 target=TEAM-2
+2026-04-14 21:41:29,282 | DEBUG    | meshtastic.mesh4406 | Meshtastic APRS message payload: [APRS N1CALL-10->TEAM-2] demo message to mesh
+2026-04-14 21:41:29,282 | WARNING  | meshtastic.mesh4406 | Meshtastic message send skipped: no active interface
+2026-04-14 21:41:29,282 | DEBUG    | cot | CoT send skipped: unsupported event type MessageEvent
+2026-04-14 21:41:29,282 | INFO     | main | Demo inject sent once
+2026-04-14 21:41:29,867 | DEBUG    | gui | GUI request started GET /api/status
+2026-04-14 21:41:29,868 | DEBUG    | gui | GUI request started GET /api/events/recent
+2026-04-14 21:41:29,868 | DEBUG    | gui | GUI status snapshot prepared: 8 components
+2026-04-14 21:41:29,869 | DEBUG    | gui | GUI recent events endpoint returned 12 items
+2026-04-14 21:41:29,869 | DEBUG    | gui | GUI request started GET /api/logs
+2026-04-14 21:41:29,870 | DEBUG    | gui | GUI logs endpoint returned 80 items level=None logger=None
+2026-04-14 21:41:29,870 | DEBUG    | gui | GUI request completed GET /api/status status=200
+2026-04-14 21:41:29,871 | DEBUG    | gui | GUI request completed GET /api/events/recent status=200
+2026-04-14 21:41:29,872 | DEBUG    | gui | GUI request completed GET /api/logs status=200
+2026-04-14 21:41:30,066 | DEBUG    | agwpe | AGWPE RX kind=T port=0 from=N1CALL-10 to=APRS pid=0x00 len=94
+2026-04-14 21:41:30,066 | DEBUG    | agwpe | Extracted APRS info field from monitor payload: !5003.69N/01956.19E>demo position
+2026-04-14 21:41:30,066 | DEBUG    | agwpe | Decoded APRS candidate: N1CALL-10>APRS:!5003.69N/01956.19E>demo position
+2026-04-14 21:41:30,067 | DEBUG    | aprs.parser | Parsed APRS position source=N1CALL-10 lat=50.0615 lon=19.9365 comment='demo position' tactical_name=None
+2026-04-14 21:41:30,067 | DEBUG    | aprs.parser | APRS canonical event created format=aprs_text subtype=position callsign=N1CALL-10 lat=50.0615 lon=19.9365
+2026-04-14 21:41:30,067 | DEBUG    | aprs.parser | APRS canonical -> position source=N1CALL-10 subtype=position msg_id=None
+2026-04-14 21:41:30,068 | INFO     | agwpe | APRS RX position id=N1CALL-10 lat=50.0615 lon=19.9365 msg='demo position'
+2026-04-14 21:41:30,068 | INFO     | router | Routing position id=N1CALL-10 source=aprs lat=50.0615 lon=19.9365 msg='demo position'
+2026-04-14 21:41:30,068 | INFO     | meshtastic.mesh4405 | Meshtastic APRS position outbound id=N1CALL-10 name=None lat=50.0615 lon=19.9365
+2026-04-14 21:41:30,069 | WARNING  | meshtastic.mesh4405 | Meshtastic position send skipped: no active interface
+2026-04-14 21:41:30,069 | INFO     | meshtastic.mesh4404 | Meshtastic APRS position outbound id=N1CALL-10 name=None lat=50.0615 lon=19.9365
+2026-04-14 21:41:30,069 | WARNING  | meshtastic.mesh4404 | Meshtastic position send skipped: no active interface
+2026-04-14 21:41:30,069 | INFO     | meshtastic.mesh4406 | Meshtastic APRS position outbound id=N1CALL-10 name=None lat=50.0615 lon=19.9365
+2026-04-14 21:41:30,069 | WARNING  | meshtastic.mesh4406 | Meshtastic position send skipped: no active interface
+2026-04-14 21:41:30,070 | DEBUG    | cot | CoT canonical event created format=cot_xml subtype=position uid=N1CALL-10 lat=50.0615 lon=19.9365
+2026-04-14 21:41:30,070 | DEBUG    | cot | CoT canonical -> xml source=N1CALL-10 lat=50.0615 lon=19.9365 type=a-f-G-U-C
+2026-04-14 21:41:30,070 | INFO     | cot | CoT stub send: <event version="2.0" uid="N1CALL-10" type="a-f-G-U-C" time="2026-04-14T19:41:30Z" start="2026-04-14T19:41:30Z" stale="2026-04-14T19:42:00Z" how="m-g"><point lat="50.0615" lon="19.9365" hae="0" ce="9999999" le="9999999" /><detail><remarks>demo position</remarks></detail></event>
+2026-04-14 21:41:30,071 | DEBUG    | agwpe | AGWPE RX kind=T port=0 from=N1CALL-10 to=APRS pid=0x00 len=92
+2026-04-14 21:41:30,071 | DEBUG    | agwpe | Extracted APRS info field from monitor payload: :TEAM-2   :demo message to mesh
+2026-04-14 21:41:30,071 | DEBUG    | agwpe | Decoded APRS candidate: N1CALL-10>APRS::TEAM-2   :demo message to mesh
+2026-04-14 21:41:30,071 | DEBUG    | aprs.parser | Parsed APRS message source=N1CALL-10 target=TEAM-2 message='demo message to mesh' message_id=None
+2026-04-14 21:41:30,071 | DEBUG    | aprs.parser | APRS canonical event created format=aprs_text subtype=message callsign=N1CALL-10 target=TEAM-2 msg_id=None
+2026-04-14 21:41:30,072 | DEBUG    | aprs.parser | APRS canonical -> message source=N1CALL-10 subtype=message msg_id=None
+2026-04-14 21:41:30,072 | INFO     | agwpe | APRS RX message source=N1CALL-10 target=TEAM-2 msg='demo message to mesh' message_id=None
+2026-04-14 21:41:30,072 | DEBUG    | router | Dropped duplicate message event N1CALL-10 from aprs
+2026-04-14 21:41:31,153 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:41:31,153 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 3964366739
+2026-04-14 21:41:31,154 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:41:31,154 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:41:31,155 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:41:31,154 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\x93\xdf\xad\xe2\x0e'
+2026-04-14 21:41:31,156 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:41:31,156 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:41:31,156 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:41:31,156 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:41:31,157 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 3)
+2026-04-14 21:41:32,867 | DEBUG    | gui | GUI request started GET /api/status
+2026-04-14 21:41:32,869 | DEBUG    | gui | GUI status snapshot prepared: 8 components
+2026-04-14 21:41:32,870 | DEBUG    | gui | GUI request started GET /api/events/recent
+2026-04-14 21:41:32,870 | DEBUG    | gui | GUI request started GET /api/logs
+2026-04-14 21:41:32,871 | DEBUG    | gui | GUI recent events endpoint returned 18 items
+2026-04-14 21:41:32,872 | DEBUG    | gui | GUI logs endpoint returned 80 items level=None logger=None
+2026-04-14 21:41:32,873 | DEBUG    | gui | GUI request completed GET /api/status status=200
+2026-04-14 21:41:32,875 | DEBUG    | gui | GUI request completed GET /api/events/recent status=200
+2026-04-14 21:41:32,876 | DEBUG    | gui | GUI request completed GET /api/logs status=200
+2026-04-14 21:41:35,867 | DEBUG    | gui | GUI request started GET /api/status
+2026-04-14 21:41:35,868 | DEBUG    | gui | GUI status snapshot prepared: 8 components
+2026-04-14 21:41:35,869 | DEBUG    | gui | GUI request started GET /api/events/recent
+2026-04-14 21:41:35,869 | DEBUG    | gui | GUI request started GET /api/logs
+2026-04-14 21:41:35,870 | DEBUG    | gui | GUI recent events endpoint returned 18 items
+2026-04-14 21:41:35,872 | DEBUG    | gui | GUI logs endpoint returned 80 items level=None logger=None
+2026-04-14 21:41:35,872 | DEBUG    | gui | GUI request completed GET /api/status status=200
+2026-04-14 21:41:35,873 | DEBUG    | gui | GUI request completed GET /api/events/recent status=200
+2026-04-14 21:41:35,874 | DEBUG    | gui | GUI request completed GET /api/logs status=200
+2026-04-14 21:41:38,866 | DEBUG    | gui | GUI request started GET /api/status
+2026-04-14 21:41:38,867 | DEBUG    | gui | GUI status snapshot prepared: 8 components
+2026-04-14 21:41:38,867 | DEBUG    | gui | GUI request started GET /api/events/recent
+2026-04-14 21:41:38,868 | DEBUG    | gui | GUI request started GET /api/logs
+2026-04-14 21:41:38,868 | DEBUG    | gui | GUI recent events endpoint returned 18 items
+2026-04-14 21:41:38,869 | DEBUG    | gui | GUI logs endpoint returned 80 items level=None logger=None
+2026-04-14 21:41:38,870 | DEBUG    | gui | GUI request completed GET /api/status status=200
+2026-04-14 21:41:38,870 | DEBUG    | gui | GUI request completed GET /api/events/recent status=200
+2026-04-14 21:41:38,871 | DEBUG    | gui | GUI request completed GET /api/logs status=200
+2026-04-14 21:41:41,157 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:41:41,158 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:41:41,161 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:41:41,868 | DEBUG    | gui | GUI request started GET /api/status
+2026-04-14 21:41:41,869 | DEBUG    | gui | GUI status snapshot prepared: 8 components
+2026-04-14 21:41:41,870 | DEBUG    | gui | GUI request started GET /api/events/recent
+2026-04-14 21:41:41,870 | DEBUG    | gui | GUI request started GET /api/logs
+2026-04-14 21:41:41,871 | DEBUG    | gui | GUI recent events endpoint returned 18 items
+2026-04-14 21:41:41,872 | DEBUG    | gui | GUI logs endpoint returned 80 items level=None logger=None
+2026-04-14 21:41:41,872 | DEBUG    | gui | GUI request completed GET /api/status status=200
+2026-04-14 21:41:41,873 | DEBUG    | gui | GUI request completed GET /api/events/recent status=200
+2026-04-14 21:41:41,874 | DEBUG    | gui | GUI request completed GET /api/logs status=200
+2026-04-14 21:41:43,763 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:41:43,763 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 2858961173
+2026-04-14 21:41:43,764 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\x95\x92\xa1\xd3\n'
+2026-04-14 21:41:43,764 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:41:43,765 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:41:43,765 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:41:43,765 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:41:43,766 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:41:43,767 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:41:43,767 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:41:43,767 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 4)
+2026-04-14 21:41:44,868 | DEBUG    | gui | GUI request started GET /api/status
+2026-04-14 21:41:44,868 | DEBUG    | gui | GUI status snapshot prepared: 8 components
+2026-04-14 21:41:44,870 | DEBUG    | gui | GUI request started GET /api/events/recent
+2026-04-14 21:41:44,870 | DEBUG    | gui | GUI request started GET /api/logs
+2026-04-14 21:41:44,870 | DEBUG    | gui | GUI request completed GET /api/status status=200
+2026-04-14 21:41:44,872 | DEBUG    | gui | GUI recent events endpoint returned 18 items
+2026-04-14 21:41:44,873 | DEBUG    | gui | GUI logs endpoint returned 80 items level=None logger=None
+2026-04-14 21:41:44,875 | DEBUG    | gui | GUI request completed GET /api/events/recent status=200
+2026-04-14 21:41:44,875 | DEBUG    | gui | GUI request completed GET /api/logs status=200
+2026-04-14 21:41:48,204 | DEBUG    | gui | GUI request started GET /api/status
+2026-04-14 21:41:48,205 | DEBUG    | gui | GUI status snapshot prepared: 8 components
+2026-04-14 21:41:48,206 | DEBUG    | gui | GUI request started GET /api/events/recent
+2026-04-14 21:41:48,206 | DEBUG    | gui | GUI request started GET /api/logs
+2026-04-14 21:41:48,207 | DEBUG    | gui | GUI recent events endpoint returned 18 items
+2026-04-14 21:41:48,209 | DEBUG    | gui | GUI logs endpoint returned 80 items level=None logger=None
+2026-04-14 21:41:48,211 | DEBUG    | gui | GUI request completed GET /api/status status=200
+2026-04-14 21:41:48,212 | DEBUG    | gui | GUI request completed GET /api/events/recent status=200
+2026-04-14 21:41:48,213 | DEBUG    | gui | GUI request completed GET /api/logs status=200
+2026-04-14 21:41:51,204 | DEBUG    | gui | GUI request started GET /api/status
+2026-04-14 21:41:51,205 | DEBUG    | gui | GUI status snapshot prepared: 8 components
+2026-04-14 21:41:51,206 | DEBUG    | gui | GUI request started GET /api/events/recent
+2026-04-14 21:41:51,207 | DEBUG    | gui | GUI request started GET /api/logs
+2026-04-14 21:41:51,207 | DEBUG    | gui | GUI request completed GET /api/status status=200
+2026-04-14 21:41:51,209 | DEBUG    | gui | GUI recent events endpoint returned 18 items
+2026-04-14 21:41:51,210 | DEBUG    | gui | GUI logs endpoint returned 80 items level=None logger=None
+2026-04-14 21:41:51,211 | DEBUG    | gui | GUI request completed GET /api/events/recent status=200
+2026-04-14 21:41:51,212 | DEBUG    | gui | GUI request completed GET /api/logs status=200
+2026-04-14 21:41:53,769 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:41:53,773 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:41:53,778 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:41:54,206 | DEBUG    | gui | GUI request started GET /api/status
+2026-04-14 21:41:54,206 | DEBUG    | gui | GUI status snapshot prepared: 8 components
+2026-04-14 21:41:54,207 | DEBUG    | gui | GUI request started GET /api/events/recent
+2026-04-14 21:41:54,208 | DEBUG    | gui | GUI request completed GET /api/status status=200
+2026-04-14 21:41:54,209 | DEBUG    | gui | GUI recent events endpoint returned 18 items
+2026-04-14 21:41:54,209 | DEBUG    | gui | GUI request started GET /api/logs
+2026-04-14 21:41:54,210 | DEBUG    | gui | GUI logs endpoint returned 80 items level=None logger=None
+2026-04-14 21:41:54,211 | DEBUG    | gui | GUI request completed GET /api/events/recent status=200
+2026-04-14 21:41:54,212 | DEBUG    | gui | GUI request completed GET /api/logs status=200
+2026-04-14 21:41:56,381 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:41:56,383 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:41:56,382 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 262547315
+2026-04-14 21:41:56,384 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:41:56,384 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x05' b:b'\x18\xf3\xce\x98}'
+2026-04-14 21:41:56,384 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:41:56,386 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:41:56,388 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:41:56,388 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:41:56,388 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:41:56,389 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 5)
+2026-04-14 21:41:57,205 | DEBUG    | gui | GUI request started GET /api/status
+2026-04-14 21:41:57,207 | DEBUG    | gui | GUI status snapshot prepared: 8 components
+2026-04-14 21:41:57,208 | DEBUG    | gui | GUI request started GET /api/events/recent
+2026-04-14 21:41:57,208 | DEBUG    | gui | GUI request started GET /api/logs
+2026-04-14 21:41:57,209 | DEBUG    | gui | GUI recent events endpoint returned 18 items
+2026-04-14 21:41:57,210 | DEBUG    | gui | GUI logs endpoint returned 80 items level=None logger=None
+2026-04-14 21:41:57,211 | DEBUG    | gui | GUI request completed GET /api/status status=200
+2026-04-14 21:41:57,212 | DEBUG    | gui | GUI request completed GET /api/events/recent status=200
+2026-04-14 21:41:57,213 | DEBUG    | gui | GUI request completed GET /api/logs status=200
+2026-04-14 21:42:00,204 | DEBUG    | gui | GUI request started GET /api/status
+2026-04-14 21:42:00,205 | DEBUG    | gui | GUI status snapshot prepared: 8 components
+2026-04-14 21:42:00,206 | DEBUG    | gui | GUI request started GET /api/events/recent
+2026-04-14 21:42:00,206 | DEBUG    | gui | GUI request started GET /api/logs
+2026-04-14 21:42:00,207 | DEBUG    | gui | GUI recent events endpoint returned 18 items
+2026-04-14 21:42:00,208 | DEBUG    | gui | GUI logs endpoint returned 80 items level=None logger=None
+2026-04-14 21:42:00,209 | DEBUG    | gui | GUI request completed GET /api/status status=200
+2026-04-14 21:42:00,210 | DEBUG    | gui | GUI request completed GET /api/events/recent status=200
+2026-04-14 21:42:00,210 | DEBUG    | gui | GUI request completed GET /api/logs status=200
+2026-04-14 21:42:03,204 | DEBUG    | gui | GUI request started GET /api/status
+2026-04-14 21:42:03,205 | DEBUG    | gui | GUI status snapshot prepared: 8 components
+2026-04-14 21:42:03,206 | DEBUG    | gui | GUI request started GET /api/events/recent
+2026-04-14 21:42:03,206 | DEBUG    | gui | GUI request started GET /api/logs
+2026-04-14 21:42:03,207 | DEBUG    | gui | GUI recent events endpoint returned 18 items
+2026-04-14 21:42:03,208 | DEBUG    | gui | GUI logs endpoint returned 80 items level=None logger=None
+2026-04-14 21:42:03,209 | DEBUG    | gui | GUI request completed GET /api/status status=200
+2026-04-14 21:42:03,210 | DEBUG    | gui | GUI request completed GET /api/events/recent status=200
+2026-04-14 21:42:03,210 | DEBUG    | gui | GUI request completed GET /api/logs status=200
+2026-04-14 21:42:06,204 | DEBUG    | gui | GUI request started GET /api/status
+2026-04-14 21:42:06,205 | DEBUG    | gui | GUI status snapshot prepared: 8 components
+2026-04-14 21:42:06,206 | DEBUG    | gui | GUI request started GET /api/events/recent
+2026-04-14 21:42:06,206 | DEBUG    | gui | GUI request completed GET /api/status status=200
+2026-04-14 21:42:06,207 | DEBUG    | gui | GUI recent events endpoint returned 18 items
+2026-04-14 21:42:06,208 | DEBUG    | gui | GUI request started GET /api/logs
+2026-04-14 21:42:06,209 | DEBUG    | gui | GUI logs endpoint returned 80 items level=None logger=None
+2026-04-14 21:42:06,209 | DEBUG    | gui | GUI request completed GET /api/events/recent status=200
+2026-04-14 21:42:06,211 | DEBUG    | gui | GUI request completed GET /api/logs status=200
+2026-04-14 21:42:06,389 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:42:06,390 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:42:06,395 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:42:08,996 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:42:08,997 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 3074422720
+2026-04-14 21:42:08,997 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:42:08,998 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:42:08,997 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\xc0\xef\xff\xb9\x0b'
+2026-04-14 21:42:08,998 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:42:08,999 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:42:08,999 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:42:08,999 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:42:09,000 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:42:09,000 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 6)
+2026-04-14 21:42:10,910 | DEBUG    | gui | GUI request started GET /api/status
+2026-04-14 21:42:10,910 | DEBUG    | gui | GUI status snapshot prepared: 8 components
+2026-04-14 21:42:10,911 | DEBUG    | gui | GUI request completed GET /api/status status=200
+2026-04-14 21:42:10,911 | DEBUG    | gui | GUI request started GET /api/events/recent
+2026-04-14 21:42:10,912 | DEBUG    | gui | GUI request started GET /api/logs
+2026-04-14 21:42:10,913 | DEBUG    | gui | GUI recent events endpoint returned 18 items
+2026-04-14 21:42:10,914 | DEBUG    | gui | GUI logs endpoint returned 80 items level=None logger=None
+2026-04-14 21:42:10,914 | DEBUG    | gui | GUI request completed GET /api/events/recent status=200
+2026-04-14 21:42:10,915 | DEBUG    | gui | GUI request completed GET /api/logs status=200
+2026-04-14 21:42:19,001 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:42:19,002 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:42:19,007 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:42:21,610 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:42:21,610 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 1234609413
+2026-04-14 21:42:21,610 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:42:21,610 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\x85\xca\xda\xcc\x04'
+2026-04-14 21:42:21,611 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:42:21,611 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:42:21,611 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:42:21,612 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:42:21,612 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:42:21,612 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:42:21,612 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 7)
+2026-04-14 21:42:31,613 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:42:31,614 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:42:31,618 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:42:34,219 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:42:34,219 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 3645741179
+2026-04-14 21:42:34,220 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:42:34,220 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\xfb\xb0\xb6\xca\r'
+2026-04-14 21:42:34,220 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:42:34,221 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:42:34,221 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:42:34,221 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:42:34,222 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:42:34,222 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:42:34,222 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 8)
+2026-04-14 21:42:41,402 | DEBUG    | gui | GUI request started GET /api/status
+2026-04-14 21:42:41,402 | DEBUG    | gui | GUI request started GET /api/events/recent
+2026-04-14 21:42:41,403 | DEBUG    | gui | GUI status snapshot prepared: 8 components
+2026-04-14 21:42:41,404 | DEBUG    | gui | GUI recent events endpoint returned 18 items
+2026-04-14 21:42:41,404 | DEBUG    | gui | GUI request completed GET /api/status status=200
+2026-04-14 21:42:41,405 | DEBUG    | gui | GUI request completed GET /api/events/recent status=200
+2026-04-14 21:42:41,406 | DEBUG    | gui | GUI request started GET /api/logs
+2026-04-14 21:42:41,407 | DEBUG    | gui | GUI logs endpoint returned 80 items level=None logger=None
+2026-04-14 21:42:41,407 | DEBUG    | gui | GUI request completed GET /api/logs status=200
+2026-04-14 21:42:44,224 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:42:44,225 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:42:44,232 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:42:46,834 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:42:46,834 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 2219198213
+2026-04-14 21:42:46,834 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:42:46,835 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\x85\x8e\x99\xa2\x08'
+2026-04-14 21:42:46,835 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:42:46,836 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:42:46,836 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:42:46,837 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:42:46,837 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:42:46,837 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:42:46,837 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 9)
+2026-04-14 21:42:56,838 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:42:56,838 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:42:56,842 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:42:59,444 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:42:59,445 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 3464485652
+2026-04-14 21:42:59,445 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\x94\xb6\xff\xf3\x0c'
+2026-04-14 21:42:59,446 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:42:59,447 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:42:59,447 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:42:59,447 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:42:59,447 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:42:59,448 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:42:59,448 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:42:59,449 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 10)
+2026-04-14 21:43:09,450 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:43:09,450 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:43:09,454 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:43:12,056 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:43:12,056 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 792585568
+2026-04-14 21:43:12,057 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\xe0\xca\xf7\xf9\x02'
+2026-04-14 21:43:12,057 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:43:12,057 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:43:12,057 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:43:12,058 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:43:12,058 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:43:12,058 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:43:12,059 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:43:12,059 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 11)
+2026-04-14 21:43:22,061 | DEBUG    | meshtastic.mesh4405 | Opening Meshtastic TCP socket to 192.168.0.117:4405
+2026-04-14 21:43:22,061 | DEBUG    | meshtastic.tcp_interface | Connecting to 192.168.0.117
+2026-04-14 21:43:22,066 | INFO     | meshtastic.mesh4405 | Meshtastic TCP established to 192.168.0.117:4405; quiet backoff 2.5s before handshake
+2026-04-14 21:43:24,667 | DEBUG    | meshtastic.stream_interface | in __reader()
+2026-04-14 21:43:24,667 | DEBUG    | meshtastic.stream_interface | Sending: want_config_id: 3453623454
+2026-04-14 21:43:24,668 | WARNING  | meshtastic.mesh4405 | Meshtastic TCP local recv exception on 192.168.0.117:4405: [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:43:24,668 | DEBUG    | meshtastic.stream_interface | sending header:b'\x94\xc3\x00\x06' b:b'\x18\x9e\xb9\xe8\xee\x0c'
+2026-04-14 21:43:24,668 | DEBUG    | meshtastic.stream_interface | reader is exiting
+2026-04-14 21:43:24,668 | DEBUG    | meshtastic.stream_interface | Closing our port
+2026-04-14 21:43:24,669 | WARNING  | meshtastic.mesh4405 | Meshtastic connection failed (192.168.0.117:4405): [WinError 10053] Nawiązane połączenie zostało przerwane przez oprogramowanie zainstalowane w komputerze-hoście
+2026-04-14 21:43:24,669 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: receive uplink packets from radio
+2026-04-14 21:43:24,670 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR statuses into compact mesh payloads
+2026-04-14 21:43:24,670 | DEBUG    | meshtastic.mesh4405 | Meshtastic TODO: map SAR tasks / assignments into mesh payloads
+2026-04-14 21:43:24,670 | INFO     | meshtastic.mesh4405 | Meshtastic reconnect scheduled in 10.0 seconds (attempt 12)
