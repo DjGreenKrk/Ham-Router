@@ -158,10 +158,7 @@ Default values are defined in `config.py`. At the time of writing, the default d
 - KISS: `127.0.0.1:8001`
 - SARTrack TCP: `0.0.0.0:8005`
 - GUI: `127.0.0.1:8080`
-- Meshtastic adapters:
-  - `mesh4405` enabled by default
-  - `mesh4404` disabled by default
-  - `mesh4406` disabled by default
+- Meshtastic adapter: `mesh4405`
 
 ## Operator Panel
 
