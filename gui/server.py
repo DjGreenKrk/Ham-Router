@@ -220,14 +220,22 @@ class GuiServer:
             limit: int = Query(100, ge=1, le=500),
             level: str | None = None,
             logger_name: str | None = None,
+            exclude_logger: str | None = None,
         ) -> dict[str, object]:
             try:
-                items = self.state_store.get_recent_logs(limit, level=level, logger_name=logger_name)
+                excludes = [item.strip() for item in (exclude_logger or "").split(",") if item.strip()]
+                items = self.state_store.get_recent_logs(
+                    limit,
+                    level=level,
+                    logger_name=logger_name,
+                    exclude_logger_names=excludes,
+                )
                 self.log.debug(
-                    "GUI logs endpoint returned %s items level=%r logger=%r",
+                    "GUI logs endpoint returned %s items level=%r logger=%r exclude=%r",
                     len(items),
                     level,
                     logger_name,
+                    excludes,
                 )
                 return {"items": items}
             except Exception:
@@ -314,7 +322,7 @@ class GuiServer:
             try:
                 event = MessageEvent(
                     id=str(payload.get("id") or "GUI-DEMO"),
-                    target=str(payload.get("target") or "TEAM-2"),
+                    target=str(payload.get("target") or "N0CALL-10"),
                     message=str(payload.get("message") or "gui test message"),
                     source=Source.INTERNAL,
                 )
@@ -481,6 +489,17 @@ def _build_index_html(title: str) -> str:
       font-size: 12px;
       margin-top: 6px;
     }}
+    .preset-grid {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }}
+    .preset-btn {{
+      text-align: left;
+      min-height: 64px;
+      line-height: 1.35;
+    }}
   </style>
 </head>
 <body>
@@ -503,6 +522,18 @@ def _build_index_html(title: str) -> str:
     </section>
     <section>
       <h2>Test TX</h2>
+      <div class="preset-grid">
+        <button class="preset-btn" type="button" data-preset="position-demo">Send APRS Position
+N2CALL-10 position with tactical name</button>
+        <button class="preset-btn" type="button" data-preset="message-private">Send Private Message
+N2CALL-10 -> N0CALL-10</button>
+        <button class="preset-btn" type="button" data-preset="message-group">Send Group Message
+N0CALL-10 -> GRUPA</button>
+        <button class="preset-btn" type="button" data-preset="message-ping">Send Ping
+N0CALL-10 -> GRUPA PING</button>
+        <button class="preset-btn" type="button" data-preset="message-query">Send APRS Query
+N0CALL-10 -> SP9PET-10 ?APRSS</button>
+      </div>
       <form id="position-form">
         <label>Source ID / Callsign
           <input name="id" placeholder="Callsign / ID" value="GUI-DEMO">
@@ -524,7 +555,7 @@ def _build_index_html(title: str) -> str:
           <input name="id" placeholder="Callsign / ID" value="GUI-DEMO">
         </label>
         <label>Target / Addressee
-          <input name="target" placeholder="Target" value="TEAM-2">
+          <input name="target" placeholder="Target" value="N0CALL-10">
         </label>
         <label>Message Text
           <input name="message" placeholder="Message" value="gui test message">
@@ -544,13 +575,28 @@ def _build_index_html(title: str) -> str:
           <option value="ERROR">ERROR</option>
         </select>
         <input id="log-logger" placeholder="Filter by logger, e.g. status, agwpe, meshtastic">
+        <label><input id="hide-gui-logs" type="checkbox" checked> Hide GUI logs</label>
+        <label><input id="hide-adapter-logs" type="checkbox"> Hide adapter logs</label>
+        <input id="log-exclude" placeholder="Exclude logger(s), comma separated">
         <button id="log-filter-btn" type="button">Apply Filter</button>
       </div>
       <div id="logs" class="list"></div>
     </section>
   </main>
   <script>
-    const state = {initial};
+    const state = {{
+      ...{initial},
+      expandedAdapters: {{}},
+      refreshPauseUntil: 0,
+    }};
+
+    function pauseRefresh(ms = 5000) {{
+      state.refreshPauseUntil = Math.max(state.refreshPauseUntil, Date.now() + ms);
+    }}
+
+    function isRefreshPaused() {{
+      return Date.now() < state.refreshPauseUntil;
+    }}
 
     async function fetchJson(url, options) {{
       const response = await fetch(url, options);
@@ -562,6 +608,9 @@ def _build_index_html(title: str) -> str:
 
     function renderStatus(data) {{
       const root = document.getElementById('status-cards');
+      root.querySelectorAll('details[data-adapter]').forEach((item) => {{
+        state.expandedAdapters[item.dataset.adapter] = item.open;
+      }});
       root.innerHTML = '';
       const statuses = data.statuses || {{}};
       const controls = data.controls || {{}};
@@ -569,11 +618,19 @@ def _build_index_html(title: str) -> str:
       for (const [name, info] of Object.entries(statuses)) {{
         const card = document.createElement('details');
         card.className = 'card';
+        card.dataset.adapter = name;
+        if (state.expandedAdapters[name]) {{
+          card.open = true;
+        }}
         const control = controls[name];
         let formHtml = '';
         if (control) {{
           const config = control.config || {{}};
           const editable = new Set(control.editable_fields || []);
+          const activeClients = Array.isArray(config.active_clients) ? config.active_clients : [];
+          const clientInfoHtml = activeClients.length ? `
+            <div class="meta">Active clients (${{config.client_count ?? activeClients.length}}): ${{activeClients.join(', ')}}</div>
+          ` : '';
           const renderField = (key, label, type = 'text') => editable.has(key) ? `
             <label>${{label}}
               <input data-key="${{key}}" type="${{type}}" value="${{config[key] ?? ''}}">
@@ -582,14 +639,20 @@ def _build_index_html(title: str) -> str:
           formHtml = `
             <form data-adapter="${{name}}" class="adapter-form">
               ${{editable.has('enabled') ? `<label>Enabled <input data-key="enabled" type="checkbox" ${{checked}}></label>` : ''}}
+              ${{editable.has('rx_monitor_enabled') ? `<label>AGWPE RX Monitor <input data-key="rx_monitor_enabled" type="checkbox" ${{config.rx_monitor_enabled ? 'checked' : ''}}></label>` : ''}}
               ${{renderField('host', 'Host')}}
               ${{renderField('port', 'Port', 'number')}}
+              ${{renderField('reconnect_delay', 'Reconnect Delay (s)', 'number')}}
               ${{renderField('channel', 'Channel', 'number')}}
               ${{renderField('tx_callsign', 'TX Callsign')}}
+              ${{renderField('tx_destination', 'TX Destination')}}
+              ${{renderField('tx_path', 'TX Path')}}
               ${{renderField('destination_id', 'Destination ID')}}
               ${{renderField('aprs_channel_index', 'Mesh Channel Index', 'number')}}
               ${{renderField('position_transport_mode', 'Position Mode')}}
+              ${{renderField('server_name', 'Server Name')}}
               ${{renderField('title', 'Title')}}
+              ${{clientInfoHtml}}
               <div class="row">
                 <button type="submit">Save</button>
                 <button type="button" data-reconnect="${{name}}">Reconnect</button>
@@ -613,6 +676,9 @@ def _build_index_html(title: str) -> str:
             ${{formHtml || '<div class="meta">No runtime controls available for this component.</div>'}}
           </div>
         `;
+        card.addEventListener('toggle', () => {{
+          state.expandedAdapters[name] = card.open;
+        }});
         root.appendChild(card);
       }}
       const countersCard = document.createElement('div');
@@ -628,12 +694,21 @@ def _build_index_html(title: str) -> str:
       const root = document.getElementById('events');
       root.innerHTML = '';
       for (const item of items) {{
+        const isObject = item.entity_kind === 'object' || item.position_type === 'object';
+        const label = classifyEventLabel(item);
+        const displayId = buildDisplayId(item, isObject);
+        const objectMeta = isObject
+          ? ` | object=${{item.object_name || item.id}} | owner=${{item.owner_id || '-'}} | symbol=${{item.symbol_table || ''}}${{item.symbol_code || ''}} | ts=${{item.object_timestamp_raw || '-'}}`
+          : '';
+        const messageLine = isObject
+          ? `${{item.message || ''}}${{item.tactical_name ? ` | tactical=${{item.tactical_name}}` : ''}}`
+          : (item.message || '');
         const row = document.createElement('div');
         row.className = 'item';
         row.innerHTML = `
-          <div><strong>${{item.kind}}</strong> ${{item.id}}</div>
-          <div class="meta">${{new Date(item.time * 1000).toLocaleTimeString()}} | ${{item.source}} | ${{item.stage}} | adapter=${{item.adapter || '-'}} | ${{item.outcome || ''}} | ${{item.target || ''}}</div>
-          <div>${{item.message || ''}}</div>
+          <div><strong>${{label}}</strong> ${{displayId}}</div>
+          <div class="meta">${{new Date(item.time * 1000).toLocaleTimeString()}} | ${{item.source}} | ${{item.stage}} | adapter=${{item.adapter || '-'}} | ${{item.outcome || ''}} | ${{item.target || ''}}${{objectMeta}}</div>
+          <div>${{messageLine}}</div>
         `;
         row.onclick = async () => {{
           const detail = await fetchJson(`/api/events/${{item.event_id}}`);
@@ -641,6 +716,50 @@ def _build_index_html(title: str) -> str:
         }};
         root.appendChild(row);
       }}
+    }}
+
+    function classifyEventLabel(item) {{
+      const subtype = String(item.event_subtype || item.position_type || '').toLowerCase();
+      const target = String(item.target || '').trim().toUpperCase();
+      const message = String(item.message || '').trim().toUpperCase();
+
+      if (subtype === 'task') return 'task';
+      if (subtype === 'status') return 'status';
+      if (subtype === 'private_message') return 'private message';
+      if (subtype === 'encrypted_message') return 'encrypted message';
+      if (subtype === 'group_message') return 'group message';
+      if (subtype === 'bulletin') return 'bulletin';
+      if (subtype === 'ack') return 'ack';
+      if (subtype === 'ping') return 'ping';
+      if (subtype === 'query') return 'query';
+      if (subtype === 'status_response') return 'status response';
+      if (item.entity_kind === 'object' || item.position_type === 'object') return 'object';
+      if (item.kind === 'position') return 'station';
+
+      if (item.kind === 'message') {{
+        if (target.startsWith('BLN')) return 'bulletin';
+        if (target === 'GRUPA' || target === 'GROUP' || target === 'ALL') return 'group message';
+        if (message.startsWith('?')) return 'query';
+        if (message.startsWith('PING')) return 'ping';
+        if (target) return 'private message';
+        return 'message';
+      }}
+
+      return subtype || item.kind || 'event';
+    }}
+
+    function buildDisplayId(item, isObject) {{
+      if (isObject) {{
+        return item.tactical_name || item.object_name || item.id;
+      }}
+
+      if (item.kind === 'message') {{
+        const source = item.id || '-';
+        const target = item.target || '';
+        return target ? `${{source}} -> ${{target}}` : source;
+      }}
+
+      return item.id;
     }}
 
     function renderLogs(items) {{
@@ -674,12 +793,78 @@ def _build_index_html(title: str) -> str:
       document.getElementById('tx-result').textContent = JSON.stringify(result, null, 2);
     }}
 
+    async function sendPositionPayload(payload) {{
+      const result = await fetchJson('/api/test/send-position', {{
+        method: 'POST',
+        headers: {{'Content-Type': 'application/json'}},
+        body: JSON.stringify(payload),
+      }});
+      document.getElementById('tx-result').textContent = JSON.stringify(result, null, 2);
+      await refresh();
+    }}
+
+    async function sendMessagePayload(payload) {{
+      const result = await fetchJson('/api/test/send-message', {{
+        method: 'POST',
+        headers: {{'Content-Type': 'application/json'}},
+        body: JSON.stringify(payload),
+      }});
+      document.getElementById('tx-result').textContent = JSON.stringify(result, null, 2);
+      await refresh();
+    }}
+
+    function bindPresetButtons() {{
+      const presets = {{
+        'position-demo': async () => sendPositionPayload({{
+          id: 'N2CALL-10',
+          lat: 50.08617,
+          lon: 19.92450,
+          message: 'n0test',
+        }}),
+        'message-private': async () => sendMessagePayload({{
+          id: 'N2CALL-10',
+          target: 'N0CALL-10',
+          message: 'test',
+        }}),
+        'message-group': async () => sendMessagePayload({{
+          id: 'N2CALL-10',
+          target: 'GRUPA',
+          message: 'wiadomosc grupowa',
+        }}),
+        'message-ping': async () => sendMessagePayload({{
+          id: 'N2CALL-10',
+          target: 'GRUPA',
+          message: 'PING',
+        }}),
+        'message-query': async () => sendMessagePayload({{
+          id: 'N2CALL-10',
+          target: 'N0CALL-10',
+          message: '?APRSS',
+        }}),
+      }};
+
+      document.querySelectorAll('[data-preset]').forEach((button) => {{
+        if (button.dataset.bound === '1') return;
+        button.dataset.bound = '1';
+        button.addEventListener('click', async () => {{
+          pauseRefresh(10000);
+          const handler = presets[button.dataset.preset];
+          if (handler) {{
+            await handler();
+          }}
+        }});
+      }});
+    }}
+
     function bindAdapterForms() {{
       document.querySelectorAll('.adapter-form').forEach((form) => {{
         if (form.dataset.bound === '1') return;
         form.dataset.bound = '1';
+        form.addEventListener('focusin', () => pauseRefresh(15000));
+        form.addEventListener('change', () => pauseRefresh(15000));
         form.addEventListener('submit', async (event) => {{
           event.preventDefault();
+          pauseRefresh(15000);
           const name = form.dataset.adapter;
           const payload = {{}};
           form.querySelectorAll('[data-key]').forEach((input) => {{
@@ -700,6 +885,7 @@ def _build_index_html(title: str) -> str:
         if (button.dataset.bound === '1') return;
         button.dataset.bound = '1';
         button.addEventListener('click', async () => {{
+          pauseRefresh(10000);
           await reconnectAdapter(button.dataset.reconnect);
           await refresh();
         }});
@@ -707,12 +893,36 @@ def _build_index_html(title: str) -> str:
     }}
 
     async function refresh() {{
+      if (isRefreshPaused()) {{
+        return;
+      }}
       try {{
         const level = document.getElementById('log-level').value;
         const logger = document.getElementById('log-logger').value;
+        const excludeLogger = document.getElementById('log-exclude').value;
+        const hideGuiLogs = document.getElementById('hide-gui-logs').checked;
+        const hideAdapterLogs = document.getElementById('hide-adapter-logs').checked;
+        const excludeParts = [];
+        if (hideGuiLogs) {{
+          excludeParts.push('gui');
+        }}
+        if (hideAdapterLogs) {{
+          excludeParts.push(
+            'agwpe',
+            'agwpe.server',
+            'sartrack.tcp',
+            'meshtastic',
+            'cot',
+            'kiss'
+          );
+        }}
+        if (excludeLogger) {{
+          excludeParts.push(...excludeLogger.split(',').map((item) => item.trim()).filter(Boolean));
+        }}
         const logQuery = new URLSearchParams({{limit: '80'}});
         if (level) logQuery.set('level', level);
         if (logger) logQuery.set('logger_name', logger);
+        if (excludeParts.length) logQuery.set('exclude_logger', excludeParts.join(','));
         const [status, events, logs] = await Promise.all([
           fetchJson('/api/status'),
           fetchJson('/api/events/recent?limit=30'),
@@ -722,6 +932,7 @@ def _build_index_html(title: str) -> str:
         renderEvents(events.items || []);
         renderLogs(logs.items || []);
         bindAdapterForms();
+        bindPresetButtons();
       }} catch (error) {{
         document.getElementById('tx-result').textContent = `Refresh failed: ${{error.message}}`;
       }}
@@ -729,31 +940,24 @@ def _build_index_html(title: str) -> str:
 
     document.getElementById('position-form').addEventListener('submit', async (event) => {{
       event.preventDefault();
+      pauseRefresh(10000);
       const form = new FormData(event.target);
       const payload = Object.fromEntries(form.entries());
-      const result = await fetchJson('/api/test/send-position', {{
-        method: 'POST',
-        headers: {{'Content-Type': 'application/json'}},
-        body: JSON.stringify(payload),
-      }});
-      document.getElementById('tx-result').textContent = JSON.stringify(result, null, 2);
-      refresh();
+      await sendPositionPayload(payload);
     }});
 
     document.getElementById('message-form').addEventListener('submit', async (event) => {{
       event.preventDefault();
+      pauseRefresh(10000);
       const form = new FormData(event.target);
       const payload = Object.fromEntries(form.entries());
-      const result = await fetchJson('/api/test/send-message', {{
-        method: 'POST',
-        headers: {{'Content-Type': 'application/json'}},
-        body: JSON.stringify(payload),
-      }});
-      document.getElementById('tx-result').textContent = JSON.stringify(result, null, 2);
-      refresh();
+      await sendMessagePayload(payload);
     }});
 
-    document.getElementById('log-filter-btn').addEventListener('click', refresh);
+    document.getElementById('log-filter-btn').addEventListener('click', async () => {{
+      pauseRefresh(3000);
+      await refresh();
+    }});
 
     refresh();
     setInterval(refresh, 3000);
