@@ -3,9 +3,7 @@ from __future__ import annotations
 import asyncio
 import logging
 
-from aprs.agwpe import AGWPEAdapter
-from aprs.agwpe_server import AGWPEServerAdapter
-from aprs.is_server import APRSISServerAdapter
+from aprs import AGWPEAdapter, AGWPEServerAdapter, APRSISServerAdapter
 from config import (
     DemoConfig,
     load_config,
@@ -21,11 +19,10 @@ from core.dedup import DedupCache
 from core.model import MessageEvent, PositionEvent, Source
 from core.router import EventRouter
 from core.state import StateStore
-from cot.cot import CoTAdapter
+from cot import CoTAdapter
 from gui import ConnectionControl, GuiServer
-from mesh.adapter import MeshtasticAdapter
-from sartrack.aprs_server_client import SARTrackAPRSServerClient
-from sartrack.tcp_server import SARTrackTCPServer
+from mesh import MeshtasticAdapter
+from sartrack import SARTrackAPRSServerClient, SARTrackTCPServer
 from utils.logger import setup_logging
 
 

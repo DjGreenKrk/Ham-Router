@@ -44,9 +44,20 @@ class APRSParseError(ValueError):
     pass
 
 
-def parse_aprs_frame(frame: str) -> PositionEvent | MessageEvent:
+def parse_aprs_event(
+    frame: str,
+    *,
+    source: Source = Source.APRS,
+    ingress_adapter: str | None = None,
+    raw_context: dict[str, object] | None = None,
+) -> PositionEvent | MessageEvent:
     canonical = parse_aprs_canonical(frame)
-    event = canonical_to_aprs_event(canonical)
+    event = canonical_to_aprs_event(
+        canonical,
+        source=source,
+        ingress_adapter=ingress_adapter,
+        raw_context=raw_context,
+    )
     log.debug(
         "APRS canonical -> %s source=%s subtype=%s msg_id=%r",
         event.kind,
@@ -55,6 +66,10 @@ def parse_aprs_frame(frame: str) -> PositionEvent | MessageEvent:
         canonical["meta"]["message_id"],
     )
     return event
+
+
+def parse_aprs_frame(frame: str) -> PositionEvent | MessageEvent:
+    return parse_aprs_event(frame)
 
 
 def parse_aprs_canonical(frame: str) -> dict[str, object]:
@@ -121,7 +136,13 @@ def parse_aprs_canonical(frame: str) -> dict[str, object]:
     raise APRSParseError(f"unsupported APRS body: {body}")
 
 
-def canonical_to_aprs_event(canonical: dict[str, object]) -> PositionEvent | MessageEvent:
+def canonical_to_aprs_event(
+    canonical: dict[str, object],
+    *,
+    source: Source = Source.APRS,
+    ingress_adapter: str | None = None,
+    raw_context: dict[str, object] | None = None,
+) -> PositionEvent | MessageEvent:
     identity = canonical["identity"]
     position = canonical["position"]
     text = canonical["text"]
@@ -130,14 +151,20 @@ def canonical_to_aprs_event(canonical: dict[str, object]) -> PositionEvent | Mes
     if not source_id:
         raise APRSParseError("canonical APRS event missing source callsign")
 
+    raw_payload: dict[str, object] = {"canonical": canonical}
+    if raw_context:
+        raw_payload.update(raw_context)
+    if ingress_adapter:
+        raw_payload["ingress_adapter"] = ingress_adapter
+
     if text["text"]:
         return MessageEvent(
             id=str(source_id),
             target=str(canonical["sartrack"]["receiver"]) if canonical["sartrack"]["receiver"] else None,
             message=str(text["text"]),
             message_id=str(meta["message_id"]) if meta["message_id"] else None,
-            source=Source.APRS,
-            raw={"canonical": canonical},
+            source=source,
+            raw=raw_payload,
         )
 
     if position["lat"] is None or position["lon"] is None:
@@ -160,7 +187,7 @@ def canonical_to_aprs_event(canonical: dict[str, object]) -> PositionEvent | Mes
         owner_id=str(canonical["sartrack"]["custom"].get("owner_callsign"))
         if isinstance(canonical["sartrack"]["custom"], dict) and canonical["sartrack"]["custom"].get("owner_callsign")
         else None,
-        raw={"canonical": canonical},
+        raw=raw_payload,
     )
 
 

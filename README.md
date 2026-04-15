@@ -71,6 +71,29 @@ Main project areas:
 - `utils/`
   - logging setup
 
+Preferred public module layout:
+
+- `aprs/`
+  - `adapter.py` for transport-facing APRS adapters
+  - `encoder.py` for APRS packet builders
+  - `parser.py` for `raw -> canonical -> internal event`
+- `sartrack/`
+  - `adapter.py` for SARTrack transport adapters
+  - `parser.py` for `raw -> canonical -> internal event`
+- `mesh/`
+  - `adapter.py` for Meshtastic transport integration
+  - `decoder.py` for `raw -> internal event`
+  - `encoder.py` for `internal event -> mesh payload`
+  - `filter.py` for outbound throttling/dedup shaping
+  - `parser.py` for lower-level packet normalization into canonical form
+- `cot/`
+  - `adapter.py` for CoT-facing adapter entrypoints
+  - `encoder.py` for `internal event -> CoT XML/canonical`
+  - `parser.py` for `CoT XML -> canonical -> internal event`
+
+Historical implementation modules still exist under names like `generator.py`, `cot_encoder.py`, `mesh_encoder.py` or `mesh_decoder.py`.
+They are intentionally kept as implementation backends for now, while the newer `adapter/parser/encoder/decoder/filter` modules are the preferred human-facing entrypoints when extending the repo.
+
 Main runtime entrypoint:
 
 - [main.py](main.py)
@@ -78,6 +101,51 @@ Main runtime entrypoint:
 Main operator configuration:
 
 - [config.py](config.py)
+
+## Event Pipeline
+
+The preferred mental model for the gateway is:
+
+`RX protocol -> parser/decoder -> canonical data -> internal event -> router -> encoder -> TX protocol`
+
+In plain language:
+
+1. An ingress adapter receives raw network or radio-facing data.
+2. A protocol parser or decoder translates that payload into a canonical/internal shape.
+3. The router deduplicates and dispatches the resulting event.
+4. Egress adapters encode that internal event into their own transport format.
+
+Text diagram:
+
+```text
+APRS / SARTrack / Mesh / CoT RX
+            |
+            v
+   parser / decoder layer
+            |
+            v
+      canonical structure
+            |
+            v
+ PositionEvent / MessageEvent
+            |
+            v
+           router
+            |
+     +------+------+------+
+     |             |      |
+     v             v      v
+   APRS TX      Mesh TX  CoT TX
+    encoder     encoder  encoder
+```
+
+This is the main rule to keep in mind while extending the codebase:
+
+- decoding belongs in `parser.py` or `decoder.py`
+- event mapping belongs close to the parser/decoder layer
+- routing belongs in `core/router.py`
+- transport-specific output shaping belongs in `encoder.py`
+- socket/session handling belongs in `adapter.py`
 
 ## Internal Event Model
 
@@ -435,6 +503,18 @@ Important runtime dependencies include:
 
 Python `3.11+` is recommended.
 
+For GitHub automatic dependency submission with Python, the repository is prepared with:
+
+- root-level `requirements.txt`
+- root-level `.python-version`
+- `.github/dependabot.yml` for regular dependency update checks
+
+Important GitHub behavior:
+
+- Python autosubmission only runs when `requirements.txt` exists in the repository root
+- GitHub's Python autosubmission also requires `.python-version`
+- automatic dependency submission itself is enabled in repository settings, not by a repo file alone
+
 ## Logging
 
 The gateway writes operational logs and also mirrors them into the GUI state store.
@@ -490,6 +570,24 @@ Run tests with:
 python -m unittest tests.test_aprs_parser
 ```
 
+## GitHub Dependency Submission
+
+This repository is prepared for GitHub's Python automatic dependency submission so GitHub can detect transitive dependencies and raise Dependabot alerts for supported vulnerabilities.
+
+Prepared in-repo:
+
+- [requirements.txt](requirements.txt)
+- [.python-version](.python-version)
+- [.github/dependabot.yml](.github/dependabot.yml)
+
+Still required in GitHub repository settings:
+
+1. Enable `Dependency graph`
+2. Enable `GitHub Actions`
+3. Enable `Automatic dependency submission`
+
+GitHub will then watch pushes, run the ecosystem-specific dependency graph build, and submit detected dependencies automatically.
+
 ## Known Limitations
 
 - Meshtastic TCP interoperability is still environment-dependent
@@ -507,11 +605,15 @@ Good starting points when extending the gateway:
 - [main.py](main.py)
 - [core/model.py](core/model.py)
 - [core/router.py](core/router.py)
+- [aprs/adapter.py](aprs/adapter.py)
 - [aprs/parser.py](aprs/parser.py)
-- [aprs/agwpe.py](aprs/agwpe.py)
-- [aprs/is_server.py](aprs/is_server.py)
+- [sartrack/adapter.py](sartrack/adapter.py)
+- [sartrack/parser.py](sartrack/parser.py)
 - [mesh/adapter.py](mesh/adapter.py)
-- [cot/cot.py](cot/cot.py)
+- [mesh/decoder.py](mesh/decoder.py)
+- [mesh/encoder.py](mesh/encoder.py)
+- [cot/adapter.py](cot/adapter.py)
+- [cot/parser.py](cot/parser.py)
 - [gui/server.py](gui/server.py)
 
 ## License

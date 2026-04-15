@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+"""Legacy APRS packet builder implementation behind aprs.encoder."""
+
 import time
 
 from core.model import MessageEvent, PositionEvent

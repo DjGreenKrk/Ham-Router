@@ -7,7 +7,7 @@ import struct
 from dataclasses import dataclass
 
 from aprs.generator import build_message_packet, build_object_packet, build_position_packet
-from aprs.parser import APRSParseError, parse_aprs_frame
+from aprs.parser import APRSParseError, parse_aprs_event
 from core.model import MessageEvent, PositionEvent, Source
 from core.router import EventRouter
 from core.state import StateStore
@@ -354,9 +354,11 @@ class AGWPEAdapter:
         self.log.debug("RX | decoded-frame | adapter=agwpe frame=%s", frame)
 
         try:
-            event = parse_aprs_frame(frame)
-            if isinstance(event.raw, dict):
-                event.raw["ingress_adapter"] = "agwpe"
+            event = parse_aprs_event(
+                frame,
+                source=Source.APRS,
+                ingress_adapter="agwpe",
+            )
             return event
         except APRSParseError as exc:
             self.log.warning("RX | unsupported | adapter=agwpe error=%s", exc)

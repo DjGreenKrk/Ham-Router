@@ -7,7 +7,7 @@ import struct
 from dataclasses import dataclass
 
 from aprs.generator import build_message_packet, build_object_packet, build_position_packet
-from aprs.parser import APRSParseError, parse_aprs_frame
+from aprs.parser import APRSParseError, parse_aprs_event
 from core.model import MessageEvent, PositionEvent, Source
 from core.router import EventRouter
 from core.state import StateStore
@@ -344,7 +344,11 @@ class AGWPEServerAdapter:
         frame = f"{from_call}>{to_call}:{text}"
         self.log.info("RX | decoded-frame | adapter=agwpe.server frame=%s", frame)
         try:
-            return parse_aprs_frame(frame)
+            return parse_aprs_event(
+                frame,
+                source=Source.APRS,
+                ingress_adapter="agwpe_server",
+            )
         except APRSParseError as exc:
             self.log.warning("RX | unsupported | adapter=agwpe.server error=%s", exc)
             return None
@@ -389,15 +393,19 @@ class AGWPEServerAdapter:
             self._log_special_message_type(from_call, body)
 
         try:
-            event = parse_aprs_frame(frame)
+            event = parse_aprs_event(
+                frame,
+                source=Source.APRS,
+                ingress_adapter="agwpe_server",
+                raw_context={
+                    "agwpe_v_prefix": prefix,
+                    "agwpe_v_body": body,
+                    "agwpe_v_path": frame_path,
+                },
+            )
         except APRSParseError as exc:
             self.log.warning("RX | unsupported | adapter=agwpe.server kind=V error=%s", exc)
             return None
-
-        if isinstance(event.raw, dict):
-            event.raw["agwpe_v_prefix"] = prefix
-            event.raw["agwpe_v_body"] = body
-            event.raw["agwpe_v_path"] = frame_path
         return event
 
     def _log_special_message_type(self, source_id: str, body: str) -> None:

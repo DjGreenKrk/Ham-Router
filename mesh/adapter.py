@@ -15,7 +15,10 @@ from pubsub import pub
 from core.model import MessageEvent, PositionEvent, Source
 from core.router import EventRouter
 from core.state import StateStore
-from mesh.parser import canonical_to_event, parse_meshtastic_packet
+from mesh.mesh_decoder import decode_mesh_packet
+from mesh.mesh_encoder import build_waypoint_fields, build_waypoint_id, encode_position_payload, encode_text_payload
+from mesh.mesh_filter import MeshFilter
+from mesh.parser import parse_meshtastic_packet
 
 
 APRS_CALLSIGN_RE = re.compile(r"^[A-Z0-9]{1,6}(?:-[0-9]{1,2})?$")
@@ -156,6 +159,7 @@ class MeshtasticAdapter:
         self._reconnect_task: asyncio.Task[None] | None = None
         self._reconnect_attempt = 0
         self.state_store: StateStore | None = None
+        self.mesh_filter = MeshFilter()
 
     def attach_router(self, router: EventRouter) -> None:
         self.router = router
@@ -231,10 +235,20 @@ class MeshtasticAdapter:
             self.log.debug("Meshtastic position send skipped: event id=%s has no coordinates", event.id)
             return
 
+        decision = self.mesh_filter.allow_position(event)
+        if not decision.allowed:
+            self.log.debug(
+                "Meshtastic position send skipped: entity=%s id=%s reason=%s",
+                event.entity_kind,
+                event.id,
+                decision.reason,
+            )
+            return
+
         try:
             if self.config.position_transport_mode == "waypoint":
-                name, description = self._build_waypoint_fields(event)
-                waypoint_id = self._build_waypoint_id(event.object_name or event.id)
+                name, description = build_waypoint_fields(event)
+                waypoint_id = build_waypoint_id(event.object_name or event.id)
                 self.log.debug(
                     "Meshtastic APRS waypoint payload: entity=%s id=%s waypoint_id=%s name=%r description=%r lat=%s lon=%s",
                     event.entity_kind,
@@ -254,7 +268,7 @@ class MeshtasticAdapter:
                 )
                 return
 
-            payload = self._build_position_payload(event)
+            payload = encode_position_payload(event)
             self.log.debug("Meshtastic APRS position payload: %s", payload)
             self._remember_outbound_payload(payload)
             await asyncio.to_thread(self._send_text_blocking, payload, self.config.destination_id)
@@ -266,7 +280,11 @@ class MeshtasticAdapter:
         if not self.config.enabled:
             self.log.debug("Meshtastic message send skipped: adapter disabled")
             return
-        payload = self._build_text_message(event)
+        decision = self.mesh_filter.allow_message(event)
+        if not decision.allowed:
+            self.log.debug("Meshtastic message send skipped: id=%s reason=%s", event.id, decision.reason)
+            return
+        payload = encode_text_payload(event)
         self.log.info("Meshtastic message outbound id=%s target=%s", event.id, event.target)
         self.log.debug("Meshtastic APRS message payload: %s", payload)
 
@@ -483,18 +501,14 @@ class MeshtasticAdapter:
 
     def _on_text_receive(self, packet: dict[str, Any], interface: Any = None, topic: Any = None) -> None:
         self.log.debug("Meshtastic raw text packet: %s", packet)
-        canonical = parse_meshtastic_packet(packet)
-        text = canonical.get("text", {}).get("text")
+        decoded = packet.get("decoded") or {}
+        text = decoded.get("text")
         if not text:
             return
-        text = text.strip()
+        text = str(text).strip()
 
         if self._is_recent_outbound_payload(text):
             self.log.debug("Meshtastic RX text ignored as bridge echo: %r", text)
-            return
-
-        if text.startswith("APRS_POS|") or text.startswith("[APRS "):
-            self.log.debug("Meshtastic RX text ignored as bridge-formatted payload: %r", text)
             return
 
         source_id = self._resolve_callsign_from_packet(packet)
@@ -502,37 +516,32 @@ class MeshtasticAdapter:
             self.log.debug("Meshtastic RX text ignored: no APRS callsign mapping for packet %s", packet)
             return
 
-        event = canonical_to_event(
-            canonical,
+        decoded_event = decode_mesh_packet(
+            packet,
             source_id=source_id,
-            target=self._resolve_target_from_packet(packet),
-            raw=packet,
+            target_id=self._resolve_target_from_packet(packet),
         )
-        if not isinstance(event, MessageEvent):
-            self.log.warning("Meshtastic text packet could not be normalized into MessageEvent: %s", packet)
+        if decoded_event is not None:
+            self.log.info(
+                "Meshtastic RX decoded bridge payload kind=%s id=%s target=%s",
+                decoded_event.kind,
+                decoded_event.id,
+                getattr(decoded_event, "target", None),
+            )
+            self._publish_from_callback(decoded_event)
             return
-
-        self.log.info("Meshtastic RX text source=%s target=%s msg=%r", event.id, event.target, event.message)
-        self._publish_from_callback(event)
+        self.log.warning("Meshtastic text packet could not be decoded into internal event: %s", packet)
 
     def _on_position_receive(self, packet: dict[str, Any], interface: Any = None, topic: Any = None) -> None:
         self.log.debug("Meshtastic raw position packet: %s", packet)
-        canonical = parse_meshtastic_packet(packet)
-        position = canonical.get("position", {})
-        lat = position.get("lat")
-        lon = position.get("lon")
-        if lat is None or lon is None:
-            return
-
         source_id = self._resolve_callsign_from_packet(packet)
         if not source_id:
             self.log.debug("Meshtastic RX position ignored: no APRS callsign mapping for packet %s", packet)
             return
 
-        event = canonical_to_event(
-            canonical,
+        event = decode_mesh_packet(
+            packet,
             source_id=source_id,
-            raw=packet,
         )
         if not isinstance(event, PositionEvent):
             self.log.warning("Meshtastic position packet could not be normalized into PositionEvent: %s", packet)
@@ -652,57 +661,3 @@ class MeshtasticAdapter:
             return candidate
         return None
 
-    @staticmethod
-    def _build_position_payload(event: PositionEvent) -> str:
-        parts = [
-            "APRS_POS",
-            f"entity={event.entity_kind}",
-            f"id={event.id}",
-            f"name={event.tactical_name or ''}",
-            f"lat={event.lat}",
-            f"lon={event.lon}",
-            f"ts={event.timestamp}",
-        ]
-        if event.object_name:
-            parts.append(f"object={event.object_name}")
-        if event.owner_id:
-            parts.append(f"owner={event.owner_id}")
-        if event.symbol_table:
-            parts.append(f"symbol_table={event.symbol_table}")
-        if event.symbol_code:
-            parts.append(f"symbol_code={event.symbol_code}")
-        if event.message:
-            parts.append(f"msg={event.message}")
-        return "|".join(parts)
-
-    @staticmethod
-    def _build_text_message(event: MessageEvent) -> str:
-        if event.target:
-            if event.message_id:
-                return f"[APRS {event.id}->{event.target} #{event.message_id}] {event.message}"
-            return f"[APRS {event.id}->{event.target}] {event.message}"
-
-        if event.message_id:
-            return f"[APRS {event.id} #{event.message_id}] {event.message}"
-        return f"[APRS {event.id}] {event.message}"
-
-    @staticmethod
-    def _build_waypoint_fields(event: PositionEvent) -> tuple[str, str]:
-        label_source = event.object_name or event.tactical_name or event.id
-        label = label_source.strip()[:30]
-        if event.is_object():
-            description_parts = [f"APRS object {event.object_name or event.id}"]
-            if event.owner_id:
-                description_parts.append(f"owner {event.owner_id}")
-        else:
-            description_parts = [f"APRS station {event.id}"]
-        if event.message:
-            description_parts.append(event.message.strip())
-        return label, " | ".join(description_parts)[:120]
-
-    @staticmethod
-    def _build_waypoint_id(source_id: str) -> int:
-        value = 0
-        for char in source_id.upper():
-            value = ((value * 33) + ord(char)) % 1_000_000_000
-        return value or 1
