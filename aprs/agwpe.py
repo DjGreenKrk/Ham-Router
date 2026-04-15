@@ -6,7 +6,7 @@ import re
 import struct
 from dataclasses import dataclass
 
-from aprs.generator import build_message_packet, build_position_packet
+from aprs.generator import build_message_packet, build_object_packet, build_position_packet
 from aprs.parser import APRSParseError, parse_aprs_frame
 from core.model import MessageEvent, PositionEvent, Source
 from core.router import EventRouter
@@ -22,6 +22,10 @@ APRS_INFO_PREFIXES = ("!", "=", ":", ";", "/", "@", ">", "}", "`", "'")
 APRS_CALLSIGN_RE = re.compile(r"^[A-Z0-9]{1,6}(?:-[0-9]{1,2})?$")
 UNPROTO_FRAME_COMMAND = "M"
 REGISTER_CALLSIGN_COMMAND = "X"
+
+
+def _is_object_position(event: PositionEvent) -> bool:
+    return event.is_object()
 
 
 class AGWPEProtocolError(ValueError):
@@ -58,22 +62,22 @@ class AGWPEAdapter:
 
     async def connect(self) -> None:
         if not self.config.enabled:
-            self.log.info("AGWPE adapter disabled")
+            self.log.info("STATE | disabled | adapter=agwpe")
             if self.state_store:
                 self.state_store.update_status("agwpe", "disabled", "adapter disabled")
             return
-        self.log.info("Connecting to AGWPE %s:%s", self.config.host, self.config.port)
+        self.log.info("STATE | connecting | adapter=agwpe host=%s port=%s", self.config.host, self.config.port)
         if self.state_store:
             self.state_store.update_status("agwpe", "connecting", f"{self.config.host}:{self.config.port}")
         self.reader, self.writer = await asyncio.open_connection(self.config.host, self.config.port)
-        self.log.info("Connected to AGWPE")
+        self.log.info("STATE | online | adapter=agwpe")
         if self.state_store:
             self.state_store.update_status("agwpe", "online", f"{self.config.host}:{self.config.port}")
         self._registered_callsigns.clear()
 
         if self.config.rx_monitor_enabled:
             await self._send_command(MONITOR_COMMAND)
-            self.log.info("Enabled AGWPE RX monitor on channel %s", self.config.channel)
+            self.log.info("STATE | rx-monitor-enabled | adapter=agwpe channel=%s", self.config.channel)
 
     def is_connected(self) -> bool:
         return bool(self.writer and not self.writer.is_closing())
@@ -93,19 +97,19 @@ class AGWPEAdapter:
                     continue
                 await self.read_loop(router)
             except OSError as exc:
-                self.log.warning("AGWPE connection problem: %s", exc)
+                self.log.warning("STATE | reconnect | adapter=agwpe reason=%s", exc)
                 if self.state_store:
                     self.state_store.update_status("agwpe", "reconnecting", str(exc))
             except asyncio.IncompleteReadError:
-                self.log.warning("AGWPE connection closed by peer")
+                self.log.warning("STATE | reconnect | adapter=agwpe reason=peer-closed")
                 if self.state_store:
                     self.state_store.update_status("agwpe", "reconnecting", "peer closed connection")
             except AGWPEProtocolError as exc:
-                self.log.warning("AGWPE protocol error: %s", exc)
+                self.log.warning("STATE | reconnect | adapter=agwpe protocol-error=%s", exc)
                 if self.state_store:
                     self.state_store.update_status("agwpe", "reconnecting", str(exc))
             except Exception:
-                self.log.exception("Unexpected AGWPE loop failure")
+                self.log.exception("STATE | error | adapter=agwpe unexpected-loop-failure")
                 if self.state_store:
                     self.state_store.update_status("agwpe", "error", "unexpected loop failure")
             finally:
@@ -128,7 +132,7 @@ class AGWPEAdapter:
 
             payload = await self.reader.readexactly(header["data_len"]) if header["data_len"] else b""
             self.log.debug(
-                "AGWPE RX kind=%s port=%s from=%s to=%s pid=0x%02X len=%s",
+                "RX | agwpe-frame | kind=%s port=%s from=%s to=%s pid=0x%02X len=%s",
                 header["kind"],
                 header["port"],
                 header["from_call"],
@@ -143,7 +147,7 @@ class AGWPEAdapter:
 
             if isinstance(event, PositionEvent):
                 self.log.info(
-                    "APRS RX position id=%s lat=%s lon=%s msg=%r",
+                    "RX | position | adapter=agwpe id=%s lat=%s lon=%s msg=%r",
                     event.id,
                     event.lat,
                     event.lon,
@@ -151,7 +155,7 @@ class AGWPEAdapter:
                 )
             else:
                 self.log.info(
-                    "APRS RX message source=%s target=%s msg=%r message_id=%r",
+                    "RX | message | adapter=agwpe source=%s target=%s msg=%r message_id=%r",
                     event.id,
                     event.target,
                     event.message,
@@ -162,12 +166,12 @@ class AGWPEAdapter:
 
     async def send(self, event: PositionEvent | MessageEvent) -> None:
         if not self.writer:
-            self.log.debug("AGWPE TX skipped: not connected")
+            self.log.debug("TX | skip | adapter=agwpe reason=not-connected")
             return
 
-        source_call = self._select_tx_callsign(event.id)
+        source_call = self._select_tx_callsign(event)
         if not source_call:
-            self.log.warning("AGWPE TX skipped: no valid source callsign for event id=%s", event.id)
+            self.log.warning("TX | skip | adapter=agwpe reason=invalid-source-callsign event_id=%s", event.id)
             return
 
         if source_call not in self._registered_callsigns:
@@ -176,11 +180,12 @@ class AGWPEAdapter:
 
         if isinstance(event, PositionEvent):
             if not event.is_position():
-                self.log.debug("AGWPE TX skipped: event id=%s has no position", event.id)
+                self.log.debug("TX | skip | adapter=agwpe kind=position reason=no-position event_id=%s", event.id)
                 return
 
             tx_event = PositionEvent(
                 id=source_call,
+                type=event.type,
                 lat=event.lat,
                 lon=event.lon,
                 alt=event.alt,
@@ -188,19 +193,31 @@ class AGWPEAdapter:
                 heading=event.heading,
                 tactical_name=event.tactical_name,
                 message=event.message,
+                symbol_table=event.symbol_table,
+                symbol_code=event.symbol_code,
+                object_name=event.object_name,
+                owner_id=event.owner_id,
                 source=event.source,
                 timestamp=event.timestamp,
                 ttl=event.ttl,
                 raw=event.raw,
             )
-            frame = build_position_packet(
-                tx_event,
-                destination=self.config.tx_destination,
-                path=self.config.tx_path,
-            )
+            if _is_object_position(tx_event):
+                frame = build_object_packet(
+                    tx_event,
+                    source=source_call,
+                    destination=self.config.tx_destination,
+                    path=self.config.tx_path,
+                )
+            else:
+                frame = build_position_packet(
+                    tx_event,
+                    destination=self.config.tx_destination,
+                    path=self.config.tx_path,
+                )
         else:
             if not event.target:
-                self.log.debug("AGWPE TX skipped: message event id=%s has no target", event.id)
+                self.log.debug("TX | skip | adapter=agwpe kind=message reason=no-target event_id=%s", event.id)
                 return
             tx_event = MessageEvent(
                 id=source_call,
@@ -222,10 +239,19 @@ class AGWPEAdapter:
         destination_path, payload = rest.split(":", 1)
         destination = destination_path.split(",", 1)[0]
 
-        self.log.info("AGWPE TX test frame: %s", frame)
+        if isinstance(event, PositionEvent):
+            self.log.info(
+                "TX | frame | adapter=agwpe kind=position subtype=%s owner=%s object=%s frame=%s",
+                event.type,
+                event.owner_id,
+                event.object_name,
+                frame,
+            )
+        else:
+            self.log.info("TX | frame | adapter=agwpe kind=message frame=%s", frame)
         if "," in destination_path:
             self.log.warning(
-                "AGWPE UNPROTO TX currently sends destination=%s only; configured path %r is kept for APRS frame formatting but not transmitted via AGWPE 'M'",
+                "TX | warn | adapter=agwpe mode=unproto destination=%s omitted_path=%r",
                 destination,
                 destination_path.split(",", 1)[1],
             )
@@ -296,7 +322,7 @@ class AGWPEAdapter:
         kind = chr(datakind)
 
         if portx != self.config.channel:
-            self.log.debug("Ignoring AGWPE frame for channel %s, expected %s", portx, self.config.channel)
+            self.log.debug("RX | skip-channel | adapter=agwpe got=%s expected=%s", portx, self.config.channel)
 
         return {
             "port": portx,
@@ -310,7 +336,7 @@ class AGWPEAdapter:
     def _decode_aprs_event(self, header: dict[str, object], payload: bytes) -> PositionEvent | MessageEvent | None:
         kind = header["kind"]
         if kind not in MONITORED_FRAME_KINDS:
-            self.log.debug("Ignoring AGWPE frame kind=%s", kind)
+            self.log.debug("RX | skip-kind | adapter=agwpe kind=%s", kind)
             return None
 
         from_call = str(header["from_call"] or "")
@@ -318,14 +344,14 @@ class AGWPEAdapter:
         text = self._normalize_monitor_payload(payload)
 
         if not text:
-            self.log.debug("Ignoring empty AGWPE payload for kind=%s", kind)
+            self.log.debug("RX | skip-empty | adapter=agwpe kind=%s", kind)
             return None
         if not from_call:
-            self.log.warning("Ignoring AGWPE APRS frame without source callsign")
+            self.log.warning("RX | skip-invalid | adapter=agwpe reason=missing-source-callsign")
             return None
 
         frame = f"{from_call}>{to_call}:{text}"
-        self.log.debug("Decoded APRS candidate: %s", frame)
+        self.log.debug("RX | decoded-frame | adapter=agwpe frame=%s", frame)
 
         try:
             event = parse_aprs_frame(frame)
@@ -333,7 +359,7 @@ class AGWPEAdapter:
                 event.raw["ingress_adapter"] = "agwpe"
             return event
         except APRSParseError as exc:
-            self.log.warning("Unsupported APRS payload from Dire Wolf: %s", exc)
+            self.log.warning("RX | unsupported | adapter=agwpe error=%s", exc)
             return None
 
     def _normalize_monitor_payload(self, payload: bytes) -> str:
@@ -350,27 +376,46 @@ class AGWPEAdapter:
 
         candidate = lines[-1]
         if re.match(r"^\d+:Fm\s", lines[0]):
-            self.log.debug("Monitor payload did not contain recognizable APRS info field: %r", raw_text)
+            self.log.debug("RX | no-info-field | adapter=agwpe payload=%r", raw_text)
         return candidate
 
     async def _register_callsign(self, callsign: str) -> None:
-        self.log.info("Registering AGWPE callsign %s", callsign)
+        self.log.info("STATE | register-callsign | adapter=agwpe callsign=%s", callsign)
         await self._send_command(REGISTER_CALLSIGN_COMMAND, call_from=callsign)
 
-    def _select_tx_callsign(self, source_id: str) -> str | None:
+    def _select_tx_callsign(self, event: PositionEvent | MessageEvent) -> str | None:
+        source_id = event.id
+        owner_candidate = self._extract_owner_callsign(event)
+        if owner_candidate and self._is_valid_aprs_callsign(owner_candidate):
+            return owner_candidate.upper()
+
         if self._is_valid_aprs_callsign(source_id):
             return source_id.upper()
 
         fallback = self.config.tx_callsign.strip().upper()
         if self._is_valid_aprs_callsign(fallback):
             self.log.warning(
-                "AGWPE TX source %r is not a valid APRS callsign, using fallback %s",
+                "TX | fallback-source | adapter=agwpe invalid=%r fallback=%s",
                 source_id,
                 fallback,
             )
             return fallback
 
-        self.log.warning("AGWPE fallback tx_callsign %r is not a valid APRS callsign", self.config.tx_callsign)
+        self.log.warning("TX | invalid-fallback-source | adapter=agwpe value=%r", self.config.tx_callsign)
+        return None
+
+    @staticmethod
+    def _extract_owner_callsign(event: PositionEvent | MessageEvent) -> str | None:
+        if isinstance(event, PositionEvent) and event.owner_id:
+            return event.owner_id
+        if isinstance(event.raw, dict):
+            canonical = event.raw.get("canonical")
+            if isinstance(canonical, dict):
+                custom = canonical.get("sartrack", {}).get("custom")
+                if isinstance(custom, dict):
+                    owner = custom.get("owner_callsign")
+                    if owner:
+                        return str(owner)
         return None
 
     @staticmethod

@@ -627,6 +627,10 @@ N0CALL-10 -> SP9PET-10 ?APRSS</button>
         if (control) {{
           const config = control.config || {{}};
           const editable = new Set(control.editable_fields || []);
+          const activeClients = Array.isArray(config.active_clients) ? config.active_clients : [];
+          const clientInfoHtml = activeClients.length ? `
+            <div class="meta">Active clients (${{config.client_count ?? activeClients.length}}): ${{activeClients.join(', ')}}</div>
+          ` : '';
           const renderField = (key, label, type = 'text') => editable.has(key) ? `
             <label>${{label}}
               <input data-key="${{key}}" type="${{type}}" value="${{config[key] ?? ''}}">
@@ -646,7 +650,9 @@ N0CALL-10 -> SP9PET-10 ?APRSS</button>
               ${{renderField('destination_id', 'Destination ID')}}
               ${{renderField('aprs_channel_index', 'Mesh Channel Index', 'number')}}
               ${{renderField('position_transport_mode', 'Position Mode')}}
+              ${{renderField('server_name', 'Server Name')}}
               ${{renderField('title', 'Title')}}
+              ${{clientInfoHtml}}
               <div class="row">
                 <button type="submit">Save</button>
                 <button type="button" data-reconnect="${{name}}">Reconnect</button>
@@ -688,12 +694,21 @@ N0CALL-10 -> SP9PET-10 ?APRSS</button>
       const root = document.getElementById('events');
       root.innerHTML = '';
       for (const item of items) {{
+        const isObject = item.entity_kind === 'object' || item.position_type === 'object';
+        const label = classifyEventLabel(item);
+        const displayId = buildDisplayId(item, isObject);
+        const objectMeta = isObject
+          ? ` | object=${{item.object_name || item.id}} | owner=${{item.owner_id || '-'}} | symbol=${{item.symbol_table || ''}}${{item.symbol_code || ''}} | ts=${{item.object_timestamp_raw || '-'}}`
+          : '';
+        const messageLine = isObject
+          ? `${{item.message || ''}}${{item.tactical_name ? ` | tactical=${{item.tactical_name}}` : ''}}`
+          : (item.message || '');
         const row = document.createElement('div');
         row.className = 'item';
         row.innerHTML = `
-          <div><strong>${{item.kind}}</strong> ${{item.id}}</div>
-          <div class="meta">${{new Date(item.time * 1000).toLocaleTimeString()}} | ${{item.source}} | ${{item.stage}} | adapter=${{item.adapter || '-'}} | ${{item.outcome || ''}} | ${{item.target || ''}}</div>
-          <div>${{item.message || ''}}</div>
+          <div><strong>${{label}}</strong> ${{displayId}}</div>
+          <div class="meta">${{new Date(item.time * 1000).toLocaleTimeString()}} | ${{item.source}} | ${{item.stage}} | adapter=${{item.adapter || '-'}} | ${{item.outcome || ''}} | ${{item.target || ''}}${{objectMeta}}</div>
+          <div>${{messageLine}}</div>
         `;
         row.onclick = async () => {{
           const detail = await fetchJson(`/api/events/${{item.event_id}}`);
@@ -701,6 +716,50 @@ N0CALL-10 -> SP9PET-10 ?APRSS</button>
         }};
         root.appendChild(row);
       }}
+    }}
+
+    function classifyEventLabel(item) {{
+      const subtype = String(item.event_subtype || item.position_type || '').toLowerCase();
+      const target = String(item.target || '').trim().toUpperCase();
+      const message = String(item.message || '').trim().toUpperCase();
+
+      if (subtype === 'task') return 'task';
+      if (subtype === 'status') return 'status';
+      if (subtype === 'private_message') return 'private message';
+      if (subtype === 'encrypted_message') return 'encrypted message';
+      if (subtype === 'group_message') return 'group message';
+      if (subtype === 'bulletin') return 'bulletin';
+      if (subtype === 'ack') return 'ack';
+      if (subtype === 'ping') return 'ping';
+      if (subtype === 'query') return 'query';
+      if (subtype === 'status_response') return 'status response';
+      if (item.entity_kind === 'object' || item.position_type === 'object') return 'object';
+      if (item.kind === 'position') return 'station';
+
+      if (item.kind === 'message') {{
+        if (target.startsWith('BLN')) return 'bulletin';
+        if (target === 'GRUPA' || target === 'GROUP' || target === 'ALL') return 'group message';
+        if (message.startsWith('?')) return 'query';
+        if (message.startsWith('PING')) return 'ping';
+        if (target) return 'private message';
+        return 'message';
+      }}
+
+      return subtype || item.kind || 'event';
+    }}
+
+    function buildDisplayId(item, isObject) {{
+      if (isObject) {{
+        return item.tactical_name || item.object_name || item.id;
+      }}
+
+      if (item.kind === 'message') {{
+        const source = item.id || '-';
+        const target = item.target || '';
+        return target ? `${{source}} -> ${{target}}` : source;
+      }}
+
+      return item.id;
     }}
 
     function renderLogs(items) {{

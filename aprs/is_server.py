@@ -4,7 +4,7 @@ import asyncio
 import logging
 from dataclasses import dataclass
 
-from aprs.generator import build_message_packet, build_position_packet
+from aprs.generator import build_message_packet, build_object_packet, build_position_packet
 from aprs.parser import APRSParseError, parse_aprs_frame
 from core.model import MessageEvent, PositionEvent, Source
 from core.router import EventRouter
@@ -51,7 +51,7 @@ class APRSISServerAdapter:
         await self.close()
 
         if not self.config.enabled:
-            self.log.info("APRS-IS server disabled")
+            self.log.info("STATE | disabled | adapter=aprs.is")
             if self.state_store:
                 self.state_store.update_status("aprs_is_server", "disabled", "server disabled")
             return
@@ -59,7 +59,7 @@ class APRSISServerAdapter:
         self.server = await asyncio.start_server(self._handle_client, self.config.host, self.config.port)
         sockets = self.server.sockets or []
         bound = ", ".join(str(sock.getsockname()) for sock in sockets)
-        self.log.info("APRS-IS server listening on %s", bound)
+        self.log.info("STATE | listening | adapter=aprs.is bind=%s", bound)
         if self.state_store:
             self.state_store.update_status("aprs_is_server", "online", bound)
         self._serve_task = asyncio.create_task(self._serve())
@@ -102,6 +102,8 @@ class APRSISServerAdapter:
             "host": self.config.host,
             "port": self.config.port,
             "server_name": self.config.server_name,
+            "client_count": len(self._clients),
+            "active_clients": sorted(session.login or session.peer for session in self._clients),
         }
 
     async def apply_runtime_config(self, updates: dict[str, object]) -> dict[str, object]:
@@ -124,20 +126,33 @@ class APRSISServerAdapter:
         if isinstance(event, PositionEvent):
             if not event.is_position():
                 return
-            frame = build_position_packet(event, destination="APRS", path="TCPIP*")
+            if event.is_object():
+                source_call = (event.owner_id or "N0CALL").strip().upper()
+                frame = build_object_packet(event, source=source_call, destination="APRS", path="TCPIP*")
+            else:
+                frame = build_position_packet(event, destination="APRS", path="TCPIP*")
         else:
             if not event.target:
                 return
             frame = build_message_packet(event, destination="APRS", path="TCPIP*")
 
-        self.log.info("APRS-IS TX frame: %s", frame)
+        if isinstance(event, PositionEvent):
+            self.log.info(
+                "TX | frame | adapter=aprs.is kind=position subtype=%s owner=%s object=%s frame=%s",
+                event.type,
+                event.owner_id,
+                event.object_name,
+                frame,
+            )
+        else:
+            self.log.info("TX | frame | adapter=aprs.is kind=message frame=%s", frame)
         await self._broadcast_frame(frame)
 
     async def _handle_client(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         peer = str(writer.get_extra_info("peername"))
         session = APRSISClientSession(reader=reader, writer=writer, peer=peer)
         self._clients.add(session)
-        self.log.info("APRS-IS client connected: %s", peer)
+        self.log.info("STATE | client-connected | adapter=aprs.is peer=%s", peer)
         if self.state_store:
             self.state_store.update_status("aprs_is_client", "online", peer)
 
@@ -146,11 +161,11 @@ class APRSISServerAdapter:
             while True:
                 line = await reader.readline()
                 if line == b"":
-                    self.log.info("APRS-IS client disconnected by peer: %s", peer)
+                    self.log.info("STATE | client-disconnected | adapter=aprs.is peer=%s", peer)
                     break
 
                 raw = line.decode("utf-8", errors="ignore").strip()
-                self.log.debug("APRS-IS raw line from %s: %s", peer, raw)
+                self.log.debug("RX | raw-line | adapter=aprs.is peer=%s line=%s", peer, raw)
                 if not raw:
                     continue
 
@@ -159,7 +174,7 @@ class APRSISServerAdapter:
 
                 if raw.lower().startswith("user "):
                     session.login = _extract_login(raw)
-                    self.log.info("APRS-IS login from %s as %s", peer, session.login or "unknown")
+                    self.log.info("STATE | login | adapter=aprs.is peer=%s user=%s", peer, session.login or "unknown")
                     await self._send_line(
                         session,
                         f"# logresp {session.login or 'NOCALL'} verified, server {self.config.server_name}",
@@ -167,13 +182,13 @@ class APRSISServerAdapter:
                     continue
 
                 if not _looks_like_aprs_frame(raw):
-                    self.log.warning("APRS-IS ignored non-APRS line from %s: %s", peer, raw)
+                    self.log.warning("RX | ignored | adapter=aprs.is peer=%s reason=non-aprs line=%s", peer, raw)
                     continue
 
                 try:
                     event = parse_aprs_frame(raw)
                 except APRSParseError as exc:
-                    self.log.warning("APRS-IS unsupported APRS line from %s: %s", peer, exc)
+                    self.log.warning("RX | unsupported | adapter=aprs.is peer=%s error=%s", peer, exc)
                     continue
 
                 event.source = Source.SARTRACK
@@ -182,12 +197,12 @@ class APRSISServerAdapter:
                     event.raw["aprs_is_peer"] = peer
                     event.raw["aprs_is_line"] = raw
 
-                self.log.info("APRS-IS RX frame accepted from %s: %s", peer, raw)
+                self.log.info("RX | accepted | adapter=aprs.is peer=%s frame=%s", peer, raw)
                 if self.router:
                     await self.router.publish(event)
                 await self._broadcast_frame(raw, exclude=session)
         except Exception as exc:
-            self.log.warning("APRS-IS client error for %s: %s", peer, exc)
+            self.log.warning("STATE | client-error | adapter=aprs.is peer=%s error=%s", peer, exc)
         finally:
             await self._close_client(session)
 
@@ -207,7 +222,7 @@ class APRSISServerAdapter:
             session.writer.write((line + "\r\n").encode("utf-8"))
             await session.writer.drain()
         except Exception as exc:
-            self.log.warning("APRS-IS send failed for client %s: %s", session.peer, exc)
+            self.log.warning("TX | send-failed | adapter=aprs.is peer=%s error=%s", session.peer, exc)
             await self._close_client(session)
 
     async def _close_client(self, session: APRSISClientSession) -> None:
@@ -218,7 +233,7 @@ class APRSISServerAdapter:
             await session.writer.wait_closed()
         except OSError:
             pass
-        self.log.info("APRS-IS client closed: %s", session.peer)
+        self.log.info("STATE | client-closed | adapter=aprs.is peer=%s", session.peer)
         if self.state_store:
             detail = f"{len(self._clients)} clients connected"
             state = "online" if self.server else "offline"

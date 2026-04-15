@@ -42,6 +42,7 @@ class BaseEvent:
 
 @dataclass(slots=True)
 class PositionEvent(BaseEvent):
+    entity_kind: str = "station"
     type: str = "unit"
     lat: float | None = None
     lon: float | None = None
@@ -50,6 +51,10 @@ class PositionEvent(BaseEvent):
     heading: float | None = None
     tactical_name: str | None = None
     message: str | None = None
+    symbol_table: str | None = None
+    symbol_code: str | None = None
+    object_name: str | None = None
+    owner_id: str | None = None
 
     @property
     def kind(self) -> str:
@@ -57,7 +62,9 @@ class PositionEvent(BaseEvent):
 
     def _dedup_payload(self) -> str:
         return (
+            f"{self.entity_kind}:{self.type}:{self.object_name or ''}:{self.owner_id or ''}:"
             f"{self.message or ''}:{self.tactical_name or ''}:"
+            f"{self.symbol_table or ''}:{self.symbol_code or ''}:"
             f"{self.lat}:{self.lon}:{self.alt}:{self.speed}:{self.heading}"
         )
 
@@ -70,6 +77,12 @@ class PositionEvent(BaseEvent):
 
     def is_position(self) -> bool:
         return self.lat is not None and self.lon is not None
+
+    def is_object(self) -> bool:
+        return self.entity_kind == "object" or self.type == "object" or self.object_name is not None
+
+    def is_station(self) -> bool:
+        return not self.is_object()
 
 
 @dataclass(slots=True)

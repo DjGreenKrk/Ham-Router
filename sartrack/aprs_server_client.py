@@ -72,7 +72,7 @@ class SARTrackAPRSServerClient:
                 )
                 self._reader, self._writer = await asyncio.open_connection(self.config.host, self.config.port)
                 peer = self._writer.get_extra_info("peername")
-                self.log.info("SARTrack APRS server connected: %s", peer)
+                self.log.info("STATE | connected | adapter=sartrack.aprs peer=%s", peer)
                 if self.state_store:
                     self.state_store.update_status("sartrack_aprs", "online", f"{self.config.host}:{self.config.port}")
 
@@ -81,7 +81,7 @@ class SARTrackAPRSServerClient:
                 raise
             except Exception as exc:
                 self.log.warning(
-                    "SARTrack APRS server connection failed host=%s port=%s error=%s",
+                    "STATE | connection-failed | adapter=sartrack.aprs host=%s port=%s error=%s",
                     self.config.host,
                     self.config.port,
                     exc,
@@ -109,24 +109,24 @@ class SARTrackAPRSServerClient:
         while True:
             line = await self._reader.readline()
             if line == b"":
-                self.log.info("SARTrack APRS server closed connection")
+                self.log.info("STATE | remote-closed | adapter=sartrack.aprs")
                 if self.state_store:
                     self.state_store.update_status("sartrack_aprs", "offline", "remote closed connection")
                 return
 
             raw = line.decode("utf-8", errors="ignore").strip()
-            self.log.debug("SARTrack APRS raw line: %s", raw)
+            self.log.debug("RX | raw-line | adapter=sartrack.aprs line=%s", raw)
             if not raw:
                 continue
 
             if not _looks_like_aprs_frame(raw):
-                self.log.debug("SARTrack APRS ignored non-APRS line: %s", raw)
+                self.log.debug("RX | ignored | adapter=sartrack.aprs reason=non-aprs line=%s", raw)
                 continue
 
             try:
                 event = parse_aprs_frame(raw)
             except APRSParseError as exc:
-                self.log.warning("SARTrack APRS unsupported line: %s", exc)
+                self.log.warning("RX | unsupported | adapter=sartrack.aprs error=%s", exc)
                 continue
 
             if isinstance(event.raw, dict):

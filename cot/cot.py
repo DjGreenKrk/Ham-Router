@@ -124,8 +124,10 @@ def position_event_to_canonical(event: PositionEvent) -> dict[str, object]:
     canonical["meta"]["source_format"] = "cot_xml"
     canonical["meta"]["source_subtype"] = "position"
     canonical["meta"]["parser_version"] = 1
-    canonical["identity"]["uid"] = event.id
-    canonical["identity"]["callsign"] = event.id
+    canonical["identity"]["uid"] = event.object_name or event.id
+    canonical["identity"]["callsign"] = event.owner_id or event.id
+    canonical["identity"]["short_name"] = event.tactical_name or event.object_name or event.id
+    canonical["identity"]["object_type"] = "unknown" if event.is_object() else "person"
     canonical["position"]["lat"] = event.lat
     canonical["position"]["lon"] = event.lon
     canonical["position"]["alt_m"] = event.alt
@@ -133,16 +135,25 @@ def position_event_to_canonical(event: PositionEvent) -> dict[str, object]:
     canonical["position"]["le_m"] = 9999999
     canonical["position"]["timestamp_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(event.timestamp))
     canonical["text"]["comment"] = event.message
-    canonical["text"]["remarks"] = event.message
+    if event.is_object():
+        parts = [f"APRS object {event.object_name or event.id}"]
+        if event.owner_id:
+            parts.append(f"owner {event.owner_id}")
+        if event.message:
+            parts.append(event.message)
+        canonical["text"]["remarks"] = " | ".join(parts)
+    else:
+        canonical["text"]["remarks"] = event.message
     canonical["tak"]["cot_version"] = "2.0"
-    canonical["tak"]["cot_type"] = "a-f-G-U-C"
+    canonical["tak"]["cot_type"] = "b-m-p-s-p-loc" if event.is_object() else "a-f-G-U-C"
     canonical["tak"]["how"] = "m-g"
     canonical["tak"]["start_utc"] = canonical["position"]["timestamp_utc"]
     canonical["tak"]["stale_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(event.timestamp + event.ttl))
     logging.getLogger("cot").debug(
-        "CoT canonical event created format=%s subtype=%s uid=%s lat=%s lon=%s",
+        "CoT canonical event created format=%s subtype=%s entity=%s uid=%s lat=%s lon=%s",
         canonical["meta"]["source_format"],
         canonical["meta"]["source_subtype"],
+        event.entity_kind,
         canonical["identity"]["uid"],
         canonical["position"]["lat"],
         canonical["position"]["lon"],
