@@ -93,7 +93,7 @@ DEMO = {
 MESH_CALLSIGN_ALIASES = {}
 
 MESH_ADAPTERS = [{'name': 'mesh4405',
-  'enabled': True,
+  'enabled': False,
   'host': '192.168.0.117',
   'port': 4405,
   'destination_id': '^all',
