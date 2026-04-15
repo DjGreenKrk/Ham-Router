@@ -6,7 +6,7 @@ import re
 import struct
 from dataclasses import dataclass
 
-from aprs.generator import build_message_packet, build_position_packet
+from aprs.generator import build_message_packet, build_object_packet, build_position_packet
 from aprs.parser import APRSParseError, parse_aprs_frame
 from core.model import MessageEvent, PositionEvent, Source
 from core.router import EventRouter
@@ -22,6 +22,10 @@ REGISTER_CALLSIGN_COMMAND = "X"
 MONITOR_COMMAND = "m"
 UNPROTO_FRAME_COMMAND = "M"
 APRS_CALLSIGN_RE = re.compile(r"^[A-Z0-9]{1,6}(?:-[0-9]{1,2})?$")
+
+
+def _is_object_position(event: PositionEvent) -> bool:
+    return event.is_object()
 
 
 class AGWPEServerProtocolError(ValueError):
@@ -80,7 +84,7 @@ class AGWPEServerAdapter:
         await self.close()
 
         if not self.config.enabled:
-            self.log.info("AGWPE server disabled")
+            self.log.info("STATE | disabled | adapter=agwpe.server")
             if self.state_store:
                 self.state_store.update_status("agwpe_server", "disabled", "server disabled")
             return
@@ -88,7 +92,7 @@ class AGWPEServerAdapter:
         self.server = await asyncio.start_server(self._handle_client, self.config.host, self.config.port)
         sockets = self.server.sockets or []
         bound = ", ".join(str(sock.getsockname()) for sock in sockets)
-        self.log.info("AGWPE server listening on %s", bound)
+        self.log.info("STATE | listening | adapter=agwpe.server bind=%s", bound)
         if self.state_store:
             self.state_store.update_status("agwpe_server", "online", bound)
         self._serve_task = asyncio.create_task(self._serve())
@@ -168,32 +172,46 @@ class AGWPEServerAdapter:
         if not self.config.enabled or not self._clients:
             return
 
-        source_call = self._select_tx_callsign(event.id)
+        source_call = self._select_tx_callsign(event)
         if not source_call:
-            self.log.debug("AGWPE server monitor TX skipped: invalid source id=%s", event.id)
+            self.log.debug("TX | skip | adapter=agwpe.server reason=invalid-source event_id=%s", event.id)
             return
 
         if isinstance(event, PositionEvent):
             if not event.is_position():
                 return
-            frame = build_position_packet(
-                PositionEvent(
-                    id=source_call,
-                    lat=event.lat,
-                    lon=event.lon,
-                    alt=event.alt,
-                    speed=event.speed,
-                    heading=event.heading,
-                    tactical_name=event.tactical_name,
-                    message=event.message,
-                    source=event.source,
-                    timestamp=event.timestamp,
-                    ttl=event.ttl,
-                    raw=event.raw,
-                ),
-                destination=self.config.tx_destination,
-                path=self.config.tx_path,
+            tx_event = PositionEvent(
+                id=source_call,
+                type=event.type,
+                lat=event.lat,
+                lon=event.lon,
+                alt=event.alt,
+                speed=event.speed,
+                heading=event.heading,
+                tactical_name=event.tactical_name,
+                message=event.message,
+                symbol_table=event.symbol_table,
+                symbol_code=event.symbol_code,
+                object_name=event.object_name,
+                owner_id=event.owner_id,
+                source=event.source,
+                timestamp=event.timestamp,
+                ttl=event.ttl,
+                raw=event.raw,
             )
+            if _is_object_position(tx_event):
+                frame = build_object_packet(
+                    tx_event,
+                    source=source_call,
+                    destination=self.config.tx_destination,
+                    path=self.config.tx_path,
+                )
+            else:
+                frame = build_position_packet(
+                    tx_event,
+                    destination=self.config.tx_destination,
+                    path=self.config.tx_path,
+                )
         else:
             if not event.target:
                 return
@@ -217,14 +235,23 @@ class AGWPEServerAdapter:
         destination_parts = destination_path.split(",")
         destination = destination_parts[0]
         path = ",".join(destination_parts[1:]).strip() or None
-        self.log.info("AGWPE server monitor TX frame: %s", frame)
+        if isinstance(event, PositionEvent):
+            self.log.info(
+                "TX | frame | adapter=agwpe.server kind=position subtype=%s owner=%s object=%s frame=%s",
+                event.type,
+                event.owner_id,
+                event.object_name,
+                frame,
+            )
+        else:
+            self.log.info("TX | frame | adapter=agwpe.server kind=message frame=%s", frame)
         await self._broadcast_monitor_frame(source, destination, payload, path)
 
     async def _handle_client(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         peer = str(writer.get_extra_info("peername"))
         session = AGWPEClientSession(reader=reader, writer=writer, peer=peer)
         self._clients.add(session)
-        self.log.info("AGWPE server client connected: %s", peer)
+        self.log.info("STATE | client-connected | adapter=agwpe.server peer=%s", peer)
         if self.state_store:
             self.state_store.update_status("agwpe_server_client", "online", peer)
 
@@ -239,9 +266,9 @@ class AGWPEServerAdapter:
                 payload = await reader.readexactly(header["data_len"]) if header["data_len"] else b""
                 await self._handle_command(session, header, payload)
         except asyncio.IncompleteReadError:
-            self.log.info("AGWPE server client disconnected: %s", peer)
+            self.log.info("STATE | client-disconnected | adapter=agwpe.server peer=%s", peer)
         except Exception as exc:
-            self.log.warning("AGWPE server client error for %s: %s", peer, exc)
+            self.log.warning("STATE | client-error | adapter=agwpe.server peer=%s error=%s", peer, exc)
         finally:
             await self._close_client(session)
 
@@ -253,7 +280,7 @@ class AGWPEServerAdapter:
     ) -> None:
         kind = str(header["kind"])
         self.log.info(
-            "AGWPE server RX kind=%s port=%s from=%s to=%s pid=0x%02X len=%s peer=%s",
+            "RX | frame | adapter=agwpe.server kind=%s port=%s from=%s to=%s pid=0x%02X len=%s peer=%s",
             kind,
             header["port"],
             header["from_call"],
@@ -265,14 +292,14 @@ class AGWPEServerAdapter:
 
         if kind == MONITOR_COMMAND:
             session.monitoring_enabled = self.config.rx_monitor_enabled
-            self.log.info("AGWPE server RX monitor enabled for client %s", session.peer)
+            self.log.info("STATE | rx-monitor-enabled | adapter=agwpe.server peer=%s", session.peer)
             return
 
         if kind == REGISTER_CALLSIGN_COMMAND:
             callsign = str(header["from_call"] or "").upper()
             if callsign:
                 session.registered_callsigns.add(callsign)
-                self.log.info("AGWPE server registered callsign %s for client %s", callsign, session.peer)
+                self.log.info("STATE | register-callsign | adapter=agwpe.server callsign=%s peer=%s", callsign, session.peer)
             return
 
         if kind == UNPROTO_FRAME_COMMAND:
@@ -301,7 +328,7 @@ class AGWPEServerAdapter:
 
         text = payload.decode("utf-8", errors="ignore").replace("\x00", "")
         if text:
-            self.log.debug("AGWPE server raw payload kind=%s peer=%s payload=%r", kind, session.peer, text)
+            self.log.debug("RX | raw-payload | adapter=agwpe.server kind=%s peer=%s payload=%r", kind, session.peer, text)
 
     def _decode_unproto_event(
         self,
@@ -312,14 +339,14 @@ class AGWPEServerAdapter:
         to_call = str(header["to_call"] or self.config.tx_destination)
         text = self._normalize_payload_text(payload)
         if not from_call or not text:
-            self.log.debug("AGWPE server ignoring empty UNPROTO frame from=%r text=%r", from_call, text)
+            self.log.debug("RX | skip | adapter=agwpe.server kind=M reason=empty from=%r text=%r", from_call, text)
             return None
         frame = f"{from_call}>{to_call}:{text}"
-        self.log.info("AGWPE server decoded APRS candidate: %s", frame)
+        self.log.info("RX | decoded-frame | adapter=agwpe.server frame=%s", frame)
         try:
             return parse_aprs_frame(frame)
         except APRSParseError as exc:
-            self.log.warning("AGWPE server unsupported APRS payload: %s", exc)
+            self.log.warning("RX | unsupported | adapter=agwpe.server error=%s", exc)
             return None
 
     def _decode_v_event(
@@ -330,18 +357,18 @@ class AGWPEServerAdapter:
         from_call = str(header["from_call"] or "")
         to_call = str(header["to_call"] or self.config.tx_destination)
         if not from_call:
-            self.log.debug("AGWPE server V frame ignored: missing source callsign")
+            self.log.debug("RX | skip | adapter=agwpe.server kind=V reason=missing-source-callsign")
             return None
 
         raw_text = payload.decode("utf-8", errors="ignore").replace("\x00", "")
         normalized = raw_text.lstrip("\x01").strip()
         if not normalized:
-            self.log.debug("AGWPE server V frame ignored: empty payload")
+            self.log.debug("RX | skip | adapter=agwpe.server kind=V reason=empty-payload")
             return None
 
         body_start = self._find_body_start(normalized)
         if body_start is None:
-            self.log.warning("AGWPE server V frame body not recognized: %r", normalized)
+            self.log.warning("RX | unsupported | adapter=agwpe.server kind=V body=%r", normalized)
             return None
 
         prefix = normalized[:body_start]
@@ -357,14 +384,14 @@ class AGWPEServerAdapter:
             frame += f",{frame_path}"
         frame += f":{body}"
 
-        self.log.info("AGWPE server decoded V frame: %s", frame)
+        self.log.info("RX | decoded-v-frame | adapter=agwpe.server frame=%s", frame)
         if body.startswith(":"):
             self._log_special_message_type(from_call, body)
 
         try:
             event = parse_aprs_frame(frame)
         except APRSParseError as exc:
-            self.log.warning("AGWPE server unsupported APRS V payload: %s", exc)
+            self.log.warning("RX | unsupported | adapter=agwpe.server kind=V error=%s", exc)
             return None
 
         if isinstance(event.raw, dict):
@@ -384,7 +411,7 @@ class AGWPEServerAdapter:
 
         if message.startswith("?"):
             self.log.info(
-                "AGWPE server APRS query source=%s target=%s query=%r",
+                "RX | query | adapter=agwpe.server source=%s target=%s query=%r",
                 source_id,
                 target,
                 message,
@@ -394,7 +421,7 @@ class AGWPEServerAdapter:
         upper = message.upper()
         if upper.startswith("PING"):
             self.log.info(
-                "AGWPE server APRS ping source=%s target=%s payload=%r",
+                "RX | ping | adapter=agwpe.server source=%s target=%s payload=%r",
                 source_id,
                 target,
                 message,
@@ -403,7 +430,7 @@ class AGWPEServerAdapter:
 
         if target.upper() == "GRUPA":
             self.log.info(
-                "AGWPE server APRS group message source=%s target=%s message=%r",
+                "RX | group-message | adapter=agwpe.server source=%s target=%s message=%r",
                 source_id,
                 target,
                 message,
@@ -426,7 +453,7 @@ class AGWPEServerAdapter:
             if self.config.tx_send_sartrack_v and session.prefers_v_frames:
                 v_payload = self._build_v_payload(payload, path)
                 self.log.debug(
-                    "AGWPE server TX V frame peer=%s source=%s destination=%s path=%s payload=%r",
+                    "TX | v-frame | adapter=agwpe.server peer=%s source=%s destination=%s path=%s payload=%r",
                     session.peer,
                     source,
                     destination,
@@ -439,7 +466,7 @@ class AGWPEServerAdapter:
             if self.config.tx_send_monitor_t:
                 t_payload = payload.encode("utf-8")
                 self.log.debug(
-                    "AGWPE server TX T frame peer=%s source=%s destination=%s payload=%r",
+                    "TX | t-frame | adapter=agwpe.server peer=%s source=%s destination=%s payload=%r",
                     session.peer,
                     source,
                     destination,
@@ -450,7 +477,7 @@ class AGWPEServerAdapter:
             if self.config.tx_send_sartrack_v:
                 v_payload = self._build_v_payload(payload, path)
                 self.log.debug(
-                    "AGWPE server TX fallback V frame peer=%s source=%s destination=%s path=%s payload=%r",
+                    "TX | fallback-v-frame | adapter=agwpe.server peer=%s source=%s destination=%s path=%s payload=%r",
                     session.peer,
                     source,
                     destination,
@@ -487,7 +514,7 @@ class AGWPEServerAdapter:
             session.writer.write(header + payload)
             await session.writer.drain()
         except Exception as exc:
-            self.log.warning("AGWPE server send failed for client %s: %s", session.peer, exc)
+            self.log.warning("TX | send-failed | adapter=agwpe.server peer=%s error=%s", session.peer, exc)
             await self._close_client(session)
 
     async def _close_client(self, session: AGWPEClientSession) -> None:
@@ -498,7 +525,7 @@ class AGWPEServerAdapter:
             await session.writer.wait_closed()
         except OSError:
             pass
-        self.log.info("AGWPE server client closed: %s", session.peer)
+        self.log.info("STATE | client-closed | adapter=agwpe.server peer=%s", session.peer)
         if self.state_store:
             detail = f"{len(self._clients)} clients connected"
             state = "online" if self.server else "offline"
@@ -533,13 +560,31 @@ class AGWPEServerAdapter:
                 return index
         return None
 
-    def _select_tx_callsign(self, source_id: str) -> str | None:
-        candidate = source_id.strip().upper()
+    def _select_tx_callsign(self, event: PositionEvent | MessageEvent) -> str | None:
+        owner_candidate = self._extract_owner_callsign(event)
+        if owner_candidate and APRS_CALLSIGN_RE.fullmatch(owner_candidate.strip().upper()):
+            return owner_candidate.strip().upper()
+
+        candidate = event.id.strip().upper()
         if APRS_CALLSIGN_RE.fullmatch(candidate):
             return candidate
         fallback = self.config.tx_callsign.strip().upper()
         if APRS_CALLSIGN_RE.fullmatch(fallback):
             return fallback
+        return None
+
+    @staticmethod
+    def _extract_owner_callsign(event: PositionEvent | MessageEvent) -> str | None:
+        if isinstance(event, PositionEvent) and event.owner_id:
+            return event.owner_id
+        if isinstance(event.raw, dict):
+            canonical = event.raw.get("canonical")
+            if isinstance(canonical, dict):
+                custom = canonical.get("sartrack", {}).get("custom")
+                if isinstance(custom, dict):
+                    owner = custom.get("owner_callsign")
+                    if owner:
+                        return str(owner)
         return None
 
     @staticmethod

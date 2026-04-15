@@ -216,7 +216,8 @@ class MeshtasticAdapter:
             self.log.debug("Meshtastic position send skipped: adapter disabled")
             return
         self.log.info(
-            "Meshtastic APRS position outbound id=%s name=%s lat=%s lon=%s",
+            "Meshtastic APRS position outbound entity=%s id=%s name=%s lat=%s lon=%s",
+            event.entity_kind,
             event.id,
             event.tactical_name,
             event.lat,
@@ -233,9 +234,10 @@ class MeshtasticAdapter:
         try:
             if self.config.position_transport_mode == "waypoint":
                 name, description = self._build_waypoint_fields(event)
-                waypoint_id = self._build_waypoint_id(event.id)
+                waypoint_id = self._build_waypoint_id(event.object_name or event.id)
                 self.log.debug(
-                    "Meshtastic APRS waypoint payload: id=%s waypoint_id=%s name=%r description=%r lat=%s lon=%s",
+                    "Meshtastic APRS waypoint payload: entity=%s id=%s waypoint_id=%s name=%r description=%r lat=%s lon=%s",
+                    event.entity_kind,
                     event.id,
                     waypoint_id,
                     name,
@@ -654,12 +656,21 @@ class MeshtasticAdapter:
     def _build_position_payload(event: PositionEvent) -> str:
         parts = [
             "APRS_POS",
+            f"entity={event.entity_kind}",
             f"id={event.id}",
             f"name={event.tactical_name or ''}",
             f"lat={event.lat}",
             f"lon={event.lon}",
             f"ts={event.timestamp}",
         ]
+        if event.object_name:
+            parts.append(f"object={event.object_name}")
+        if event.owner_id:
+            parts.append(f"owner={event.owner_id}")
+        if event.symbol_table:
+            parts.append(f"symbol_table={event.symbol_table}")
+        if event.symbol_code:
+            parts.append(f"symbol_code={event.symbol_code}")
         if event.message:
             parts.append(f"msg={event.message}")
         return "|".join(parts)
@@ -677,8 +688,14 @@ class MeshtasticAdapter:
 
     @staticmethod
     def _build_waypoint_fields(event: PositionEvent) -> tuple[str, str]:
-        label = (event.tactical_name or event.id).strip()[:30]
-        description_parts = [f"APRS {event.id}"]
+        label_source = event.object_name or event.tactical_name or event.id
+        label = label_source.strip()[:30]
+        if event.is_object():
+            description_parts = [f"APRS object {event.object_name or event.id}"]
+            if event.owner_id:
+                description_parts.append(f"owner {event.owner_id}")
+        else:
+            description_parts = [f"APRS station {event.id}"]
         if event.message:
             description_parts.append(event.message.strip())
         return label, " | ".join(description_parts)[:120]

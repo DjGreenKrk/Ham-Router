@@ -1,10 +1,20 @@
 from __future__ import annotations
 
+import time
+
 from core.model import MessageEvent, PositionEvent
 
 
 DEFAULT_SYMBOL_TABLE = "/"
 DEFAULT_SYMBOL = ">"
+
+
+def _coalesce_symbol_table(event: PositionEvent) -> str:
+    return event.symbol_table or DEFAULT_SYMBOL_TABLE
+
+
+def _coalesce_symbol_code(event: PositionEvent) -> str:
+    return event.symbol_code or DEFAULT_SYMBOL
 
 
 def _format_lat(lat: float) -> str:
@@ -32,6 +42,11 @@ def _build_header(source: str, destination: str, path: str | None = None) -> str
     return header
 
 
+def _format_object_timestamp(timestamp: int | float) -> str:
+    utc = time.gmtime(timestamp)
+    return time.strftime("%d%H%Mz", utc)
+
+
 def build_position_packet(
     event: PositionEvent,
     destination: str = "APRS",
@@ -42,10 +57,35 @@ def build_position_packet(
 
     comment = (event.message or "")[:67]
     payload = (
-        f"!{_format_lat(event.lat)}{DEFAULT_SYMBOL_TABLE}"
-        f"{_format_lon(event.lon)}{DEFAULT_SYMBOL}{comment}"
+        f"!{_format_lat(event.lat)}{_coalesce_symbol_table(event)}"
+        f"{_format_lon(event.lon)}{_coalesce_symbol_code(event)}{comment}"
     )
     header = _build_header(event.id, destination, path)
+    return f"{header}:{payload}"
+
+
+def build_object_packet(
+    event: PositionEvent,
+    *,
+    source: str,
+    destination: str = "APRS",
+    path: str | None = None,
+) -> str:
+    if event.lat is None or event.lon is None:
+        raise ValueError("Cannot build APRS object packet without lat/lon")
+
+    object_name = (event.object_name or event.id or "").strip()[:9].ljust(9)
+    comment = event.message or ""
+    if event.tactical_name:
+        comment = f"{comment}[:{event.tactical_name}" if comment else f"[:{event.tactical_name}"
+    comment = comment[:67]
+
+    payload = (
+        f";{object_name}*{_format_object_timestamp(event.timestamp)}"
+        f"{_format_lat(event.lat)}{_coalesce_symbol_table(event)}"
+        f"{_format_lon(event.lon)}{_coalesce_symbol_code(event)}{comment}"
+    )
+    header = _build_header(source, destination, path)
     return f"{header}:{payload}"
 
 

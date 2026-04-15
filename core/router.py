@@ -30,7 +30,7 @@ class EventRouter:
     async def publish(self, event: PositionEvent | MessageEvent) -> None:
         event_key = event.dedup_key
         if self.dedup.seen(event_key):
-            self.log.debug("Dropped duplicate %s event %s from %s", event.kind, event.id, event.source.value)
+            self.log.debug("DROP | duplicate | kind=%s id=%s source=%s", event.kind, event.id, event.source.value)
             if self.state_store:
                 self.state_store.record_duplicate(event)
             return
@@ -46,7 +46,7 @@ class EventRouter:
 
         if isinstance(event, PositionEvent):
             self.log.info(
-                "Routing position id=%s source=%s lat=%s lon=%s msg=%r",
+                "ROUTE | publish | kind=position id=%s source=%s lat=%s lon=%s msg=%r",
                 event.id,
                 event.source.value,
                 event.lat,
@@ -55,7 +55,7 @@ class EventRouter:
             )
         else:
             self.log.info(
-                "Routing message id=%s source=%s target=%s msg=%r",
+                "ROUTE | publish | kind=message id=%s source=%s target=%s msg=%r",
                 event.id,
                 event.source.value,
                 event.target,
@@ -68,7 +68,7 @@ class EventRouter:
                 continue
             if not self._is_adapter_enabled(adapter):
                 adapter_label = self._adapter_label(adapter)
-                self.log.debug("Skipping disabled adapter %s for %s event %s", adapter_label, event.kind, event.id)
+                self.log.debug("ROUTE | skip-disabled | adapter=%s kind=%s id=%s", adapter_label, event.kind, event.id)
                 continue
             tasks.append(asyncio.create_task(self._dispatch(adapter, event)))
 
@@ -76,7 +76,7 @@ class EventRouter:
             results = await asyncio.gather(*tasks, return_exceptions=True)
             for result in results:
                 if isinstance(result, Exception):
-                    self.log.exception("Adapter send failed", exc_info=result)
+                    self.log.exception("ROUTE | dispatch-error", exc_info=result)
 
     async def _dispatch(self, adapter: Adapter, event: PositionEvent | MessageEvent) -> None:
         adapter_label = self._adapter_label(adapter)

@@ -109,6 +109,7 @@ def canonical_to_event(
         message = text.get("comment") or text.get("status_text") or text.get("remarks")
         event = PositionEvent(
             id=source_id,
+            entity_kind="station",
             lat=float(position["lat"]),
             lon=float(position["lon"]),
             alt=position.get("alt_m"),

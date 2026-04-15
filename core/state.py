@@ -87,9 +87,26 @@ class StateStore:
                 "message": getattr(event, "message", None),
                 "lat": getattr(event, "lat", None),
                 "lon": getattr(event, "lon", None),
+                "entity_kind": getattr(event, "entity_kind", None),
+                "position_type": getattr(event, "type", None),
+                "object_name": getattr(event, "object_name", None),
+                "owner_id": getattr(event, "owner_id", None),
+                "symbol_table": getattr(event, "symbol_table", None),
+                "symbol_code": getattr(event, "symbol_code", None),
+                "tactical_name": getattr(event, "tactical_name", None),
                 "dedup_key": event.dedup_key,
                 "raw": _json_safe(deepcopy(event.raw)),
             }
+            if isinstance(event.raw, dict):
+                canonical = event.raw.get("canonical")
+                if isinstance(canonical, dict):
+                    meta = canonical.get("meta")
+                    if isinstance(meta, dict):
+                        record["event_subtype"] = meta.get("source_subtype")
+                    custom = canonical.get("sartrack", {}).get("custom")
+                    if isinstance(custom, dict):
+                        record["object_timestamp_raw"] = custom.get("object_timestamp_raw")
+                        record["object_timestamp_utc"] = custom.get("object_timestamp_utc")
             self._events.append(record)
             self._counters["events_total"] += 1
             if event.kind == "position":
