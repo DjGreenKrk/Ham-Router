@@ -347,7 +347,7 @@ class CoTParserTests(unittest.TestCase):
         self.assertEqual(decoded.id, "SP9PET")
         self.assertEqual(decoded.entity_kind, "station")
 
-    def test_bulletin_message_uses_sender_chatroom_for_cot(self) -> None:
+    def test_bulletin_message_uses_target_chatroom_for_cot(self) -> None:
         from cot.encoder import encode_message_to_cot_xml
 
         event = MessageEvent(
@@ -366,8 +366,8 @@ class CoTParserTests(unittest.TestCase):
 
         xml = encode_message_to_cot_xml(event)
 
-        self.assertIn('chatroom="N0CALL-10"', xml)
-        self.assertIn('<marti><dest callsign="N0CALL-10"', xml)
+        self.assertIn('chatroom="BLN13"', xml)
+        self.assertIn('<marti><dest callsign="BLN13"', xml)
 
 
 if __name__ == "__main__":

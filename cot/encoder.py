@@ -207,7 +207,11 @@ def _chat_route(event: MessageEvent) -> tuple[str, str]:
     target = (event.target or "").strip()
     subtype = _message_subtype(event)
 
-    if subtype in {"bulletin", "group_message"}:
+    if subtype == "bulletin":
+        bulletin_room = target or "BULLETIN"
+        return bulletin_room, bulletin_room
+
+    if subtype == "group_message":
         source_chat = (event.id or "").strip() or "UNKNOWN"
         return source_chat, source_chat
 
