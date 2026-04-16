@@ -65,6 +65,13 @@ class EventRouter:
         tasks: list[asyncio.Task[object]] = []
         for adapter in self.adapters:
             if adapter.source_name == event.source:
+                self.log.debug(
+                    "ROUTE | skip-source-match | adapter=%s event_source=%s kind=%s id=%s",
+                    self._adapter_label(adapter),
+                    event.source.value,
+                    event.kind,
+                    event.id,
+                )
                 continue
             if not self._is_adapter_enabled(adapter):
                 adapter_label = self._adapter_label(adapter)
@@ -81,12 +88,25 @@ class EventRouter:
     async def _dispatch(self, adapter: Adapter, event: PositionEvent | MessageEvent) -> None:
         adapter_label = self._adapter_label(adapter)
         try:
+            self.log.debug(
+                "ROUTE | dispatch-start | adapter=%s kind=%s id=%s source=%s",
+                adapter_label,
+                event.kind,
+                event.id,
+                event.source.value,
+            )
             if isinstance(event, PositionEvent) and hasattr(adapter, "send_position"):
                 await getattr(adapter, "send_position")(event)
             elif isinstance(event, MessageEvent) and hasattr(adapter, "send_message"):
                 await getattr(adapter, "send_message")(event)
             else:
                 await adapter.send(event)
+            self.log.debug(
+                "ROUTE | dispatch-done | adapter=%s kind=%s id=%s",
+                adapter_label,
+                event.kind,
+                event.id,
+            )
 
             if self.state_store:
                 self.state_store.record_event(

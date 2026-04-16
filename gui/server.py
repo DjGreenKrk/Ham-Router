@@ -8,6 +8,12 @@ import logging
 from dataclasses import dataclass
 from typing import Awaitable, Callable
 
+from cot.symbol_mapper import (
+    delete_symbol_mapping,
+    load_symbol_mapping_document,
+    update_default_mapping,
+    upsert_symbol_mapping,
+)
 from core.model import MessageEvent, PositionEvent, Source
 from core.state import StateStore
 
@@ -270,6 +276,77 @@ class GuiServer:
                 return {"items": items}
             except Exception:
                 self.log.exception("GUI adapters endpoint failed")
+                raise
+
+        @app.get("/api/symbol-map")
+        async def get_symbol_map() -> dict[str, object]:
+            try:
+                document = load_symbol_mapping_document()
+                self.log.debug(
+                    "GUI symbol map returned %s exact mappings",
+                    len(document.get("symbols", {})),
+                )
+                return document
+            except Exception:
+                self.log.exception("GUI symbol map endpoint failed")
+                raise
+
+        @app.post("/api/symbol-map/defaults/{category}")
+        async def update_symbol_default(category: str, payload: dict[str, object]) -> dict[str, object]:
+            try:
+                cot_type = str(payload.get("cot_type") or "").strip()
+                if not cot_type:
+                    raise HTTPException(status_code=400, detail="cot_type is required")
+                self.log.info("GUI default symbol mapping update category=%s cot_type=%s", category, cot_type)
+                document = update_default_mapping(category, cot_type)
+                return {"ok": True, "document": document}
+            except HTTPException:
+                raise
+            except Exception:
+                self.log.exception("GUI default symbol mapping update failed for category=%s", category)
+                raise
+
+        @app.post("/api/symbol-map/symbols/{symbol_key}")
+        async def update_symbol_mapping(symbol_key: str, payload: dict[str, object]) -> dict[str, object]:
+            try:
+                aprs = str(payload.get("aprs") or "").strip()
+                cot_type = str(payload.get("cot_type") or "").strip()
+                category = str(payload.get("category") or "").strip()
+                if len(symbol_key) != 2:
+                    raise HTTPException(status_code=400, detail="symbol key must be 2 characters")
+                if not aprs or not cot_type or not category:
+                    raise HTTPException(status_code=400, detail="aprs, cot_type and category are required")
+                self.log.info(
+                    "GUI exact symbol mapping update key=%s category=%s cot_type=%s",
+                    symbol_key,
+                    category,
+                    cot_type,
+                )
+                document = upsert_symbol_mapping(
+                    symbol_key,
+                    aprs=aprs,
+                    cot_type=cot_type,
+                    category=category,
+                )
+                return {"ok": True, "document": document}
+            except HTTPException:
+                raise
+            except Exception:
+                self.log.exception("GUI exact symbol mapping update failed for key=%s", symbol_key)
+                raise
+
+        @app.delete("/api/symbol-map/symbols/{symbol_key}")
+        async def remove_symbol_mapping(symbol_key: str) -> dict[str, object]:
+            try:
+                if len(symbol_key) != 2:
+                    raise HTTPException(status_code=400, detail="symbol key must be 2 characters")
+                self.log.info("GUI exact symbol mapping delete key=%s", symbol_key)
+                document = delete_symbol_mapping(symbol_key)
+                return {"ok": True, "document": document}
+            except HTTPException:
+                raise
+            except Exception:
+                self.log.exception("GUI exact symbol mapping delete failed for key=%s", symbol_key)
                 raise
 
         @app.post("/api/adapters/{name}/config")
@@ -569,6 +646,40 @@ N0CALL-10 -> SP9PET-10 ?APRSS</button>
       <pre id="tx-result">Waiting for action.</pre>
     </section>
     <section style="grid-column: 1 / -1;">
+      <h2>APRS <-> CoT Symbol Map</h2>
+      <div class="toolbar">
+        <button id="symbol-map-refresh" type="button">Refresh Symbol Map</button>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div><strong>Default Categories</strong></div>
+          <div id="symbol-defaults"></div>
+        </div>
+        <div class="card">
+          <div><strong>Add / Update Exact Symbol</strong></div>
+          <form id="symbol-form">
+            <label>Symbol Table
+              <input name="symbol_table" maxlength="1" placeholder="/" value="/">
+            </label>
+            <label>Symbol Code
+              <input name="symbol_code" maxlength="1" placeholder=">" value=">">
+            </label>
+            <label>APRS Name
+              <input name="aprs" placeholder="car">
+            </label>
+            <label>Category
+              <input name="category" placeholder="vehicle">
+            </label>
+            <label>CoT Type
+              <input name="cot_type" placeholder="a-f-G-E-V-C">
+            </label>
+            <button type="submit">Save Exact Mapping</button>
+          </form>
+        </div>
+      </div>
+      <div id="symbol-list" class="list" style="margin-top: 12px;"></div>
+    </section>
+    <section style="grid-column: 1 / -1;">
       <h2>Logs</h2>
       <div class="toolbar">
         <select id="log-level">
@@ -592,6 +703,7 @@ N0CALL-10 -> SP9PET-10 ?APRSS</button>
       ...{initial},
       expandedAdapters: {{}},
       refreshPauseUntil: 0,
+      symbolMap: null,
     }};
 
     function pauseRefresh(ms = 5000) {{
@@ -651,6 +763,9 @@ N0CALL-10 -> SP9PET-10 ?APRSS</button>
               ${{renderField('tx_callsign', 'TX Callsign')}}
               ${{renderField('tx_destination', 'TX Destination')}}
               ${{renderField('tx_path', 'TX Path')}}
+              ${{editable.has('rx_enabled') ? `<label>RX Enabled <input data-key="rx_enabled" type="checkbox" ${{config.rx_enabled ? 'checked' : ''}}></label>` : ''}}
+              ${{renderField('listen_url', 'Listen URL')}}
+              ${{renderField('chat_listen_url', 'Chat Listen URL')}}
               ${{editable.has('pytak_no_hello') ? `<label>PyTAK No Hello <input data-key="pytak_no_hello" type="checkbox" ${{config.pytak_no_hello ? 'checked' : ''}}></label>` : ''}}
               ${{renderField('cot_url', 'CoT URL')}}
               ${{renderField('tak_proto', 'TAK Proto', 'number')}}
@@ -785,6 +900,45 @@ N0CALL-10 -> SP9PET-10 ?APRSS</button>
       }}
     }}
 
+    function renderSymbolMap(mappingDocument) {{
+      state.symbolMap = mappingDocument;
+
+      const defaultsRoot = window.document.getElementById('symbol-defaults');
+      defaultsRoot.innerHTML = '';
+      const defaults = mappingDocument.default || {{}};
+      for (const [category, cotType] of Object.entries(defaults)) {{
+        const form = document.createElement('form');
+        form.className = 'adapter-form';
+        form.dataset.symbolDefault = category;
+        form.innerHTML = `
+          <label>${{category}}
+            <input name="cot_type" value="${{cotType || ''}}">
+          </label>
+          <div class="row">
+            <button type="submit">Save</button>
+          </div>
+        `;
+        defaultsRoot.appendChild(form);
+      }}
+
+      const listRoot = window.document.getElementById('symbol-list');
+      listRoot.innerHTML = '';
+      const symbols = Object.entries(mappingDocument.symbols || {{}}).sort(([left], [right]) => left.localeCompare(right));
+      for (const [key, value] of symbols) {{
+        const row = document.createElement('div');
+        row.className = 'item';
+        row.innerHTML = `
+          <div><strong>${{key}}</strong> ${{value.aprs || '-'}}</div>
+          <div class="meta">category=${{value.category || '-'}} | cotType=${{value.cotType || '-'}}</div>
+          <div class="row" style="margin-top: 8px;">
+            <button type="button" data-symbol-edit="${{key}}">Load To Form</button>
+            <button type="button" data-symbol-delete="${{key}}">Delete</button>
+          </div>
+        `;
+        listRoot.appendChild(row);
+      }}
+    }}
+
     async function updateAdapterConfig(name, payload) {{
       const result = await fetchJson(`/api/adapters/${{name}}/config`, {{
         method: 'POST',
@@ -799,6 +953,44 @@ N0CALL-10 -> SP9PET-10 ?APRSS</button>
         method: 'POST',
       }});
       document.getElementById('tx-result').textContent = JSON.stringify(result, null, 2);
+    }}
+
+    async function refreshSymbolMap() {{
+      const mappingDocument = await fetchJson('/api/symbol-map');
+      renderSymbolMap(mappingDocument);
+      bindSymbolMapForms();
+    }}
+
+    async function saveSymbolDefault(category, cotType) {{
+      const result = await fetchJson(`/api/symbol-map/defaults/${{encodeURIComponent(category)}}`, {{
+        method: 'POST',
+        headers: {{'Content-Type': 'application/json'}},
+        body: JSON.stringify({{ cot_type: cotType }}),
+      }});
+      document.getElementById('tx-result').textContent = JSON.stringify(result, null, 2);
+      renderSymbolMap(result.document);
+      bindSymbolMapForms();
+    }}
+
+    async function saveExactSymbolMapping(payload) {{
+      const symbolKey = `${{payload.symbol_table || ''}}${{payload.symbol_code || ''}}`;
+      const result = await fetchJson(`/api/symbol-map/symbols/${{encodeURIComponent(symbolKey)}}`, {{
+        method: 'POST',
+        headers: {{'Content-Type': 'application/json'}},
+        body: JSON.stringify(payload),
+      }});
+      document.getElementById('tx-result').textContent = JSON.stringify(result, null, 2);
+      renderSymbolMap(result.document);
+      bindSymbolMapForms();
+    }}
+
+    async function deleteExactSymbolMapping(symbolKey) {{
+      const result = await fetchJson(`/api/symbol-map/symbols/${{encodeURIComponent(symbolKey)}}`, {{
+        method: 'DELETE',
+      }});
+      document.getElementById('tx-result').textContent = JSON.stringify(result, null, 2);
+      renderSymbolMap(result.document);
+      bindSymbolMapForms();
     }}
 
     async function sendPositionPayload(payload) {{
@@ -900,6 +1092,57 @@ N0CALL-10 -> SP9PET-10 ?APRSS</button>
       }});
     }}
 
+    function bindSymbolMapForms() {{
+      document.querySelectorAll('[data-symbol-default]').forEach((form) => {{
+        if (form.dataset.bound === '1') return;
+        form.dataset.bound = '1';
+        form.addEventListener('submit', async (event) => {{
+          event.preventDefault();
+          pauseRefresh(8000);
+          const category = form.dataset.symbolDefault;
+          const cotType = form.querySelector('[name="cot_type"]').value;
+          await saveSymbolDefault(category, cotType);
+        }});
+      }});
+
+      const symbolForm = document.getElementById('symbol-form');
+      if (symbolForm.dataset.bound !== '1') {{
+        symbolForm.dataset.bound = '1';
+        symbolForm.addEventListener('submit', async (event) => {{
+          event.preventDefault();
+          pauseRefresh(8000);
+          const form = new FormData(symbolForm);
+          const payload = Object.fromEntries(form.entries());
+          await saveExactSymbolMapping(payload);
+        }});
+      }}
+
+      document.querySelectorAll('[data-symbol-edit]').forEach((button) => {{
+        if (button.dataset.bound === '1') return;
+        button.dataset.bound = '1';
+        button.addEventListener('click', () => {{
+          const key = button.dataset.symbolEdit;
+          const symbol = (state.symbolMap && state.symbolMap.symbols && state.symbolMap.symbols[key]) || {{}};
+          const form = document.getElementById('symbol-form');
+          form.querySelector('[name="symbol_table"]').value = key.slice(0, 1);
+          form.querySelector('[name="symbol_code"]').value = key.slice(1, 2);
+          form.querySelector('[name="aprs"]').value = symbol.aprs || '';
+          form.querySelector('[name="category"]').value = symbol.category || '';
+          form.querySelector('[name="cot_type"]').value = symbol.cotType || '';
+          pauseRefresh(5000);
+        }});
+      }});
+
+      document.querySelectorAll('[data-symbol-delete]').forEach((button) => {{
+        if (button.dataset.bound === '1') return;
+        button.dataset.bound = '1';
+        button.addEventListener('click', async () => {{
+          pauseRefresh(8000);
+          await deleteExactSymbolMapping(button.dataset.symbolDelete);
+        }});
+      }});
+    }}
+
     async function refresh() {{
       if (isRefreshPaused()) {{
         return;
@@ -941,6 +1184,9 @@ N0CALL-10 -> SP9PET-10 ?APRSS</button>
         renderLogs(logs.items || []);
         bindAdapterForms();
         bindPresetButtons();
+        if (!state.symbolMap) {{
+          await refreshSymbolMap();
+        }}
       }} catch (error) {{
         document.getElementById('tx-result').textContent = `Refresh failed: ${{error.message}}`;
       }}
@@ -965,6 +1211,11 @@ N0CALL-10 -> SP9PET-10 ?APRSS</button>
     document.getElementById('log-filter-btn').addEventListener('click', async () => {{
       pauseRefresh(3000);
       await refresh();
+    }});
+
+    document.getElementById('symbol-map-refresh').addEventListener('click', async () => {{
+      pauseRefresh(3000);
+      await refreshSymbolMap();
     }});
 
     refresh();

@@ -55,6 +55,9 @@ SARTRACK_APRS = {"enabled": False, "host": "127.0.0.1", "port": 10152, "reconnec
 
 COT = {'enabled': True,
  'cot_url': 'udp://127.0.0.1:4242',
+ 'rx_enabled': True,
+ 'listen_url': 'udp://0.0.0.0:4243',
+ 'chat_listen_url': 'udp://224.10.10.1:17012',
  'pytak_no_hello': True,
  'tak_proto': 0,
  'stale_seconds': 300}
@@ -211,6 +214,9 @@ def load_config() -> GatewayConfig:
         cot=CoTConfig(
             enabled=bool(COT["enabled"]),
             cot_url=str(COT.get("cot_url", "udp://127.0.0.1:4242")),
+            rx_enabled=bool(COT.get("rx_enabled", True)),
+            listen_url=str(COT.get("listen_url", "udp://0.0.0.0:4243")),
+            chat_listen_url=str(COT.get("chat_listen_url", "udp://224.10.10.1:17012")),
             pytak_no_hello=bool(COT.get("pytak_no_hello", True)),
             tak_proto=int(COT.get("tak_proto", 0)),
             stale_seconds=int(COT.get("stale_seconds", 300)),
@@ -302,6 +308,9 @@ def persist_cot_config(config: CoTConfig) -> None:
     values = {
         "enabled": config.enabled,
         "cot_url": config.cot_url,
+        "rx_enabled": config.rx_enabled,
+        "listen_url": config.listen_url,
+        "chat_listen_url": config.chat_listen_url,
         "pytak_no_hello": config.pytak_no_hello,
         "tak_proto": config.tak_proto,
         "stale_seconds": config.stale_seconds,

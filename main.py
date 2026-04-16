@@ -180,7 +180,7 @@ async def main() -> None:
             get_config=cot.get_runtime_config,
             update_config=update_cot,
             reconnect=cot.reconnect_now,
-            editable_fields=("enabled", "cot_url", "pytak_no_hello", "tak_proto", "stale_seconds"),
+            editable_fields=("enabled", "cot_url", "rx_enabled", "listen_url", "chat_listen_url", "pytak_no_hello", "tak_proto", "stale_seconds"),
         ),
     }
     for mesh_adapter in mesh_adapters:
@@ -221,6 +221,7 @@ async def main() -> None:
     agwpe_server.attach_state_store(state_store)
     aprs_is_server.attach_state_store(state_store)
     cot.attach_state_store(state_store)
+    cot.attach_router(router)
     sartrack.attach_state_store(state_store)
     sartrack_aprs.attach_state_store(state_store)
     for mesh in mesh_adapters:

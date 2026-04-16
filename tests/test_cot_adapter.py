@@ -42,7 +42,35 @@ class CoTAdapterTests(unittest.IsolatedAsyncioTestCase):
 
         await adapter.send(event)
 
-        self.assertTrue(adapter._tx_queue.empty())
+        payload = await adapter._tx_queue.get()
+        self.assertIsInstance(payload, bytes)
+        self.assertIn(b"<event", payload)
+        self.assertIn(b"__chat", payload)
+        self.assertIn(b"N0CALL-10", payload)
+
+    async def test_send_group_message_uses_source_chatroom(self) -> None:
+        adapter = CoTAdapter(CoTConfig(enabled=True))
+        adapter._tx_queue = asyncio.Queue()
+        event = MessageEvent(
+            id="N0CALL-10",
+            target="TEAM1",
+            message="group hello",
+            source=Source.SARTRACK,
+            raw={
+                "canonical": {
+                    "meta": {
+                        "source_subtype": "group_message",
+                    }
+                }
+            },
+        )
+
+        await adapter.send(event)
+
+        payload = await adapter._tx_queue.get()
+        xml = payload.decode("utf-8")
+        self.assertIn('chatroom="N0CALL-10"', xml)
+        self.assertIn('callsign="N0CALL-10"', xml)
 
     def test_build_pytak_config(self) -> None:
         config = CoTConfig(

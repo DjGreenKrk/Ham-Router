@@ -1,0 +1,113 @@
+{
+  "default": {
+    "person": "a-f-G-U-C",
+    "vehicle": "a-f-G-E-V-C",
+    "aircraft": "a-f-A",
+    "helicopter": "a-f-A-C-H",
+    "marine": "a-f-S",
+    "fixed": "a-.-G-I",
+    "unknown": "a-u-G-U-C"
+  },
+  "symbols": {
+    "/>": {
+      "aprs": "car",
+      "cotType": "a-f-G-E-V-C",
+      "category": "vehicle"
+    },
+    "\\>": {
+      "aprs": "car-alt",
+      "cotType": "a-f-G-E-V-C",
+      "category": "vehicle"
+    },
+    "/<": {
+      "aprs": "motorcycle",
+      "cotType": "a-f-G-E-V-C",
+      "category": "vehicle"
+    },
+    "/j": {
+      "aprs": "jeep",
+      "cotType": "a-f-G-E-V-C",
+      "category": "vehicle"
+    },
+    "/v": {
+      "aprs": "van",
+      "cotType": "a-f-G-E-V-C",
+      "category": "vehicle"
+    },
+    "/k": {
+      "aprs": "truck",
+      "cotType": "a-f-G-E-V-C",
+      "category": "vehicle"
+    },
+    "/a": {
+      "aprs": "ambulance",
+      "cotType": "a-f-G-E-V-C",
+      "category": "vehicle"
+    },
+    "/b": {
+      "aprs": "bicycle-bike",
+      "cotType": "a-f-G-U-C",
+      "category": "person"
+    },
+    "/[": {
+      "aprs": "human-person",
+      "cotType": "a-f-G-U-C-I",
+      "category": "person"
+    },
+    "/h": {
+      "aprs": "hiker",
+      "cotType": "a-f-G-U-C-I",
+      "category": "person"
+    },
+    "/-": {
+      "aprs": "house-home",
+      "cotType": "a-.-G-I",
+      "category": "fixed"
+    },
+    "\\#": {
+      "aprs": "digipeater",
+      "cotType": "a-.-G-I",
+      "category": "fixed"
+    },
+    "\\&": {
+      "aprs": "igate-gateway",
+      "cotType": "a-.-G-I",
+      "category": "fixed"
+    },
+    "/_": {
+      "aprs": "weather-station",
+      "cotType": "a-.-G-I",
+      "category": "fixed"
+    },
+    "/r": {
+      "aprs": "repeater-antenna",
+      "cotType": "a-.-G-I",
+      "category": "fixed"
+    },
+    "/^": {
+      "aprs": "aircraft",
+      "cotType": "a-f-A-C-F",
+      "category": "aircraft"
+    },
+    "\\^": {
+      "aprs": "aircraft-alt",
+      "cotType": "a-f-A",
+      "category": "aircraft"
+    },
+    "/X": {
+      "aprs": "helicopter",
+      "cotType": "a-f-A-C-H",
+      "category": "helicopter"
+    },
+    "/Y": {
+      "aprs": "yacht-sailboat",
+      "cotType": "a-f-S",
+      "category": "marine"
+    },
+    "/s": {
+      "aprs": "ship-boat",
+      "cotType": "a-f-S",
+      "category": "marine"
+    }
+  }
+}
