@@ -4,7 +4,7 @@ import asyncio
 import logging
 from dataclasses import dataclass
 
-from aprs.generator import build_message_packet, build_object_packet, build_position_packet
+from aprs.encoder import build_message_packet, build_object_packet, build_position_packet
 from aprs.parser import APRSParseError, parse_aprs_event
 from core.model import MessageEvent, PositionEvent, Source
 from core.router import EventRouter

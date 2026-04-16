@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+"""SARTrack line parser producing runtime events plus optional canonical metadata."""
+
 import logging
 from typing import Iterable
 
 from core.canonical import empty_canonical_event, iso_utc_now
-from core.model import MessageEvent, PositionEvent, Source
+from core.model import MessageEvent, PositionEvent, Source, build_raw_payload
 
 
 log = logging.getLogger("sartrack.parser")
@@ -21,6 +23,7 @@ def parse_sartrack_event(
     ingress_adapter: str | None = None,
     raw_context: dict[str, object] | None = None,
 ) -> PositionEvent | MessageEvent | None:
+    """Parse a SARTrack text line into the runtime model."""
     raw = line.strip()
     if not raw:
         return None
@@ -47,6 +50,11 @@ def parse_sartrack_event(
 
 
 def parse_line(line: str) -> PositionEvent | MessageEvent | None:
+    return parse_sartrack_event(line)
+
+
+def decode_sartrack_line(line: str) -> PositionEvent | MessageEvent | None:
+    """Operator-friendly alias for SARTrack RX decoding."""
     return parse_sartrack_event(line)
 
 
@@ -217,11 +225,11 @@ def canonical_to_sartrack_event(
     if not source_id:
         raise SARTrackParseError("canonical SARTrack event missing source id")
 
-    raw_payload: dict[str, object] = {"canonical": canonical}
-    if raw_context:
-        raw_payload.update(raw_context)
-    if ingress_adapter:
-        raw_payload["ingress_adapter"] = ingress_adapter
+    raw_payload = build_raw_payload(
+        canonical=canonical,
+        ingress_adapter=ingress_adapter,
+        raw_context=raw_context,
+    )
 
     if text["text"]:
         return MessageEvent(

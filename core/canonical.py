@@ -5,6 +5,12 @@ from typing import Any
 
 
 def empty_canonical_event() -> dict[str, Any]:
+    """Return the normalization schema used between protocol parsers and model events.
+
+    This dict is not the router runtime language. The router and adapters should exchange
+    `PositionEvent` / `MessageEvent` from `core.model`, while protocol-specific parsers and
+    encoders may use this schema as a temporary normalization envelope.
+    """
     return {
         "meta": {
             "source_format": None,

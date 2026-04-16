@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+"""Primary runtime event model used by the router and all adapters."""
+
 import hashlib
 import time
 from dataclasses import dataclass, field
@@ -17,6 +19,8 @@ class Source(str, Enum):
 
 @dataclass(slots=True)
 class BaseEvent:
+    """Shared metadata for all runtime events flowing through the router."""
+
     id: str
     timestamp: int = field(default_factory=lambda: int(time.time()))
     source: Source = Source.INTERNAL
@@ -42,6 +46,8 @@ class BaseEvent:
 
 @dataclass(slots=True)
 class PositionEvent(BaseEvent):
+    """Normalized location-bearing event for stations, objects and future markers/tasks."""
+
     entity_kind: str = "station"
     type: str = "unit"
     lat: float | None = None
@@ -87,6 +93,8 @@ class PositionEvent(BaseEvent):
 
 @dataclass(slots=True)
 class MessageEvent(BaseEvent):
+    """Normalized text message event routed between protocol adapters."""
+
     message: str = ""
     target: str | None = None
     message_id: str | None = None
@@ -103,3 +111,20 @@ class MessageEvent(BaseEvent):
         if self.message_id:
             return f"{self.kind}:{self.id}:{self.target or ''}:{self.message_id}"
         return f"{self.kind}:{self.id}:{self.target or ''}:{self.message}"
+
+
+def build_raw_payload(
+    *,
+    canonical: dict[str, Any] | None = None,
+    ingress_adapter: str | None = None,
+    raw_context: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Build a consistent raw payload envelope stored on runtime events."""
+    payload: dict[str, Any] = {}
+    if canonical is not None:
+        payload["canonical"] = canonical
+    if raw_context:
+        payload.update(raw_context)
+    if ingress_adapter:
+        payload["ingress_adapter"] = ingress_adapter
+    return payload

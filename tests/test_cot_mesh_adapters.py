@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import unittest
 
-from cot.cot_encoder import encode_event_to_cot_xml
-from cot.cot_parser import canonical_to_cot_event, parse_cot_canonical, parse_cot_xml
+from cot.encoder import encode_event_to_cot_xml
+from cot.parser import canonical_to_cot_event, parse_cot_canonical, parse_cot_xml
 from core.model import MessageEvent, PositionEvent, Source
-from mesh.mesh_decoder import decode_mesh_packet, decode_mesh_text_payload
-from mesh.mesh_encoder import encode_position_payload, encode_text_payload
+from mesh.parser import decode_mesh_packet, decode_mesh_text_payload
+from mesh.encoder import encode_position_payload, encode_text_payload
 from mesh.mesh_filter import MeshFilter
 
 
@@ -125,12 +125,35 @@ class MeshFilterTests(unittest.TestCase):
 
 
 class CoTParserTests(unittest.TestCase):
+    def test_station_cot_contains_contact_and_group(self) -> None:
+        event = PositionEvent(
+            id="N0CALL-10",
+            entity_kind="station",
+            type="position",
+            lat=50.0,
+            lon=19.0,
+            tactical_name="ALPHA",
+            message="ready",
+            source=Source.SARTRACK,
+        )
+
+        xml = encode_event_to_cot_xml(event)
+
+        self.assertIn('<contact callsign="ALPHA"', xml)
+        self.assertIn('<__group name="Ham Router" role="Team Member"', xml)
+        self.assertIn("<remarks>ready</remarks>", xml)
+
     def test_cot_canonical_roundtrip_object(self) -> None:
         xml = (
-            '<event version="2.0" uid="OBJ1" type="b-m-p-s-p-loc" time="2026-04-15T19:00:00Z" '
+            '<event version="2.0" uid="OBJ1" type="b-m-p-w" time="2026-04-15T19:00:00Z" '
             'start="2026-04-15T19:00:00Z" stale="2026-04-15T19:05:00Z" how="m-g">'
             '<point lat="50.1" lon="19.1" hae="123.0" ce="10.0" le="20.0" />'
-            '<detail><remarks>APRS object OBJ1 | owner N0CALL-10 | marker</remarks></detail>'
+            '<detail>'
+            '<contact callsign="pin-1" />'
+            '<__group name="Ham Router" role="Waypoint" />'
+            '<ham_router_object name="OBJ1" owner="N0CALL-10" tactical_name="pin-1" symbol_table="\\" symbol_code="z" />'
+            '<remarks>marker</remarks>'
+            '</detail>'
             "</event>"
         )
 
@@ -143,6 +166,9 @@ class CoTParserTests(unittest.TestCase):
         self.assertEqual(decoded.object_name, "OBJ1")
         self.assertEqual(decoded.owner_id, "N0CALL-10")
         self.assertEqual(decoded.message, "marker")
+        self.assertEqual(decoded.tactical_name, "pin-1")
+        self.assertEqual(decoded.symbol_table, "\\")
+        self.assertEqual(decoded.symbol_code, "z")
         self.assertEqual(decoded.alt, 123.0)
 
     def test_roundtrip_object_cot(self) -> None:
@@ -162,12 +188,17 @@ class CoTParserTests(unittest.TestCase):
         xml = encode_event_to_cot_xml(event)
         decoded = parse_cot_xml(xml)
 
+        self.assertIn('<contact callsign="pin-1"', xml)
+        self.assertIn('<__group name="Ham Router" role="Waypoint"', xml)
+        self.assertIn('type="b-m-p-w"', xml)
+        self.assertIn('<ham_router_object name="OBJ1" owner="N0CALL-10" tactical_name="pin-1"', xml)
         self.assertEqual(decoded.entity_kind, "object")
         self.assertEqual(decoded.type, "object")
         self.assertEqual(decoded.id, "OBJ1")
         self.assertEqual(decoded.object_name, "OBJ1")
         self.assertEqual(decoded.owner_id, "N0CALL-10")
         self.assertEqual(decoded.message, "marker")
+        self.assertEqual(decoded.tactical_name, "pin-1")
 
 
 if __name__ == "__main__":

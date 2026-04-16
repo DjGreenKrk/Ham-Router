@@ -15,10 +15,9 @@ from pubsub import pub
 from core.model import MessageEvent, PositionEvent, Source
 from core.router import EventRouter
 from core.state import StateStore
-from mesh.mesh_decoder import decode_mesh_packet
-from mesh.mesh_encoder import build_waypoint_fields, build_waypoint_id, encode_position_payload, encode_text_payload
+from mesh.encoder import build_waypoint_fields, build_waypoint_id, encode_position_payload, encode_text_payload
 from mesh.mesh_filter import MeshFilter
-from mesh.parser import parse_meshtastic_packet
+from mesh.parser import decode_mesh_packet, parse_meshtastic_packet
 
 
 APRS_CALLSIGN_RE = re.compile(r"^[A-Z0-9]{1,6}(?:-[0-9]{1,2})?$")

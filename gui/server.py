@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+"""FastAPI-based local operator panel for status, recent events and basic test TX."""
+
 import asyncio
 import json
 import logging
@@ -48,6 +50,8 @@ class ConnectionControl:
 
 
 class GuiServer:
+    """Expose operator-friendly HTTP endpoints and the single-page local GUI."""
+
     def __init__(
         self,
         config: GuiConfig,
@@ -647,6 +651,10 @@ N0CALL-10 -> SP9PET-10 ?APRSS</button>
               ${{renderField('tx_callsign', 'TX Callsign')}}
               ${{renderField('tx_destination', 'TX Destination')}}
               ${{renderField('tx_path', 'TX Path')}}
+              ${{editable.has('pytak_no_hello') ? `<label>PyTAK No Hello <input data-key="pytak_no_hello" type="checkbox" ${{config.pytak_no_hello ? 'checked' : ''}}></label>` : ''}}
+              ${{renderField('cot_url', 'CoT URL')}}
+              ${{renderField('tak_proto', 'TAK Proto', 'number')}}
+              ${{renderField('stale_seconds', 'Stale Seconds', 'number')}}
               ${{renderField('destination_id', 'Destination ID')}}
               ${{renderField('aprs_channel_index', 'Mesh Channel Index', 'number')}}
               ${{renderField('position_transport_mode', 'Position Mode')}}
@@ -694,9 +702,9 @@ N0CALL-10 -> SP9PET-10 ?APRSS</button>
       const root = document.getElementById('events');
       root.innerHTML = '';
       for (const item of items) {{
-        const isObject = item.entity_kind === 'object' || item.position_type === 'object';
-        const label = classifyEventLabel(item);
-        const displayId = buildDisplayId(item, isObject);
+        const isObject = item.display_type === 'object' || item.entity_kind === 'object' || item.position_type === 'object';
+        const label = item.display_type || classifyEventLabel(item);
+        const displayId = item.display_label || buildDisplayId(item, isObject);
         const objectMeta = isObject
           ? ` | object=${{item.object_name || item.id}} | owner=${{item.owner_id || '-'}} | symbol=${{item.symbol_table || ''}}${{item.symbol_code || ''}} | ts=${{item.object_timestamp_raw || '-'}}`
           : '';
@@ -719,7 +727,7 @@ N0CALL-10 -> SP9PET-10 ?APRSS</button>
     }}
 
     function classifyEventLabel(item) {{
-      const subtype = String(item.event_subtype || item.position_type || '').toLowerCase();
+      const subtype = String(item.display_type || item.event_subtype || item.position_type || '').toLowerCase();
       const target = String(item.target || '').trim().toUpperCase();
       const message = String(item.message || '').trim().toUpperCase();
 

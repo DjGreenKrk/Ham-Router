@@ -56,16 +56,17 @@ Main project areas:
   - AGWPE server adapter
   - APRS-IS style local server
   - APRS parser
-  - APRS packet generators
+  - APRS packet encoder
 - `sartrack/`
   - SARTrack TCP server
   - SARTrack APRS client
 - `mesh/`
   - Meshtastic TCP adapter
-  - Meshtastic packet normalization/parser
+  - Meshtastic RX parser
+  - Meshtastic TX encoder
 - `cot/`
   - CoT stub adapter
-  - XML generation helpers
+  - CoT XML parser and encoder
 - `gui/`
   - FastAPI-based operator panel
 - `utils/`
@@ -82,17 +83,13 @@ Preferred public module layout:
   - `parser.py` for `raw -> canonical -> internal event`
 - `mesh/`
   - `adapter.py` for Meshtastic transport integration
-  - `decoder.py` for `raw -> internal event`
+  - `parser.py` for `raw -> canonical -> internal event`
   - `encoder.py` for `internal event -> mesh payload`
   - `filter.py` for outbound throttling/dedup shaping
-  - `parser.py` for lower-level packet normalization into canonical form
 - `cot/`
   - `adapter.py` for CoT-facing adapter entrypoints
-  - `encoder.py` for `internal event -> CoT XML/canonical`
+  - `encoder.py` for `internal event -> CoT XML`
   - `parser.py` for `CoT XML -> canonical -> internal event`
-
-Historical implementation modules still exist under names like `generator.py`, `cot_encoder.py`, `mesh_encoder.py` or `mesh_decoder.py`.
-They are intentionally kept as implementation backends for now, while the newer `adapter/parser/encoder/decoder/filter` modules are the preferred human-facing entrypoints when extending the repo.
 
 Main runtime entrypoint:
 
@@ -106,12 +103,12 @@ Main operator configuration:
 
 The preferred mental model for the gateway is:
 
-`RX protocol -> parser/decoder -> canonical data -> internal event -> router -> encoder -> TX protocol`
+`RX protocol -> parser -> canonical data -> internal event -> router -> encoder -> TX protocol`
 
 In plain language:
 
 1. An ingress adapter receives raw network or radio-facing data.
-2. A protocol parser or decoder translates that payload into a canonical/internal shape.
+2. A protocol parser translates that payload into a canonical/internal shape.
 3. The router deduplicates and dispatches the resulting event.
 4. Egress adapters encode that internal event into their own transport format.
 
@@ -121,7 +118,7 @@ Text diagram:
 APRS / SARTrack / Mesh / CoT RX
             |
             v
-   parser / decoder layer
+        parser layer
             |
             v
       canonical structure
@@ -141,8 +138,8 @@ APRS / SARTrack / Mesh / CoT RX
 
 This is the main rule to keep in mind while extending the codebase:
 
-- decoding belongs in `parser.py` or `decoder.py`
-- event mapping belongs close to the parser/decoder layer
+- decoding belongs in `parser.py`
+- event mapping belongs close to the parser layer
 - routing belongs in `core/router.py`
 - transport-specific output shaping belongs in `encoder.py`
 - socket/session handling belongs in `adapter.py`
@@ -274,14 +271,16 @@ CoT remains in the repo as a future-facing integration path rather than the main
 Implemented today:
 
 - canonical event shaping for CoT
-- XML generation stub
+- XML generation
+- PyTAK-backed transport adapter for local TAK-compatible clients
 - different treatment for:
   - `station`
   - `object`
 
 Current state:
 
-- not a full TAK Server integration
+- local CoT transport can be driven by `PyTAK` URLs such as `udp://127.0.0.1:4242`
+- not yet a full TAK Server integration
 - not a custom ATAK plugin effort
 - intended mainly as a future extension point
 
@@ -500,6 +499,7 @@ Important runtime dependencies include:
 - `fastapi`
 - `uvicorn`
 - `paho-mqtt`
+- `pytak`
 
 Python `3.11+` is recommended.
 
@@ -610,7 +610,7 @@ Good starting points when extending the gateway:
 - [sartrack/adapter.py](sartrack/adapter.py)
 - [sartrack/parser.py](sartrack/parser.py)
 - [mesh/adapter.py](mesh/adapter.py)
-- [mesh/decoder.py](mesh/decoder.py)
+- [mesh/parser.py](mesh/parser.py)
 - [mesh/encoder.py](mesh/encoder.py)
 - [cot/adapter.py](cot/adapter.py)
 - [cot/parser.py](cot/parser.py)

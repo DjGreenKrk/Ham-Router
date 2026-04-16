@@ -53,7 +53,11 @@ SARTRACK_TCP = {'enabled': False, 'host': '0.0.0.0', 'port': 8005}
 
 SARTRACK_APRS = {"enabled": False, "host": "127.0.0.1", "port": 10152, "reconnect_delay": 5.0}
 
-COT = {'enabled': False}
+COT = {'enabled': True,
+ 'cot_url': 'udp://127.0.0.1:4242',
+ 'pytak_no_hello': True,
+ 'tak_proto': 0,
+ 'stale_seconds': 300}
 
 GUI = {
     "enabled": True,
@@ -74,7 +78,7 @@ LOGGING = {
         "aprs.parser": True,
         "sartrack.tcp": False,
         "meshtastic": False,
-        "cot": False,
+        "cot": True,
         "kiss": False,
     },
 }
@@ -206,6 +210,10 @@ def load_config() -> GatewayConfig:
         ),
         cot=CoTConfig(
             enabled=bool(COT["enabled"]),
+            cot_url=str(COT.get("cot_url", "udp://127.0.0.1:4242")),
+            pytak_no_hello=bool(COT.get("pytak_no_hello", True)),
+            tak_proto=int(COT.get("tak_proto", 0)),
+            stale_seconds=int(COT.get("stale_seconds", 300)),
         ),
         gui=GuiConfig(
             enabled=bool(GUI["enabled"]),
@@ -293,6 +301,10 @@ def persist_sartrack_aprs_config(config: SARTrackAPRSServerConfig) -> None:
 def persist_cot_config(config: CoTConfig) -> None:
     values = {
         "enabled": config.enabled,
+        "cot_url": config.cot_url,
+        "pytak_no_hello": config.pytak_no_hello,
+        "tak_proto": config.tak_proto,
+        "stale_seconds": config.stale_seconds,
     }
     _replace_top_level_assignments({"COT": values})
 

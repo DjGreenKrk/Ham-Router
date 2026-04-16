@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+"""APRS text parser producing runtime events plus optional canonical metadata."""
+
 import logging
 import re
 from datetime import UTC, datetime
 
 from core.canonical import empty_canonical_event, iso_utc_now
-from core.model import MessageEvent, PositionEvent, Source
+from core.model import MessageEvent, PositionEvent, Source, build_raw_payload
 
 
 log = logging.getLogger("aprs.parser")
@@ -51,6 +53,7 @@ def parse_aprs_event(
     ingress_adapter: str | None = None,
     raw_context: dict[str, object] | None = None,
 ) -> PositionEvent | MessageEvent:
+    """Parse an APRS frame into the runtime model."""
     canonical = parse_aprs_canonical(frame)
     event = canonical_to_aprs_event(
         canonical,
@@ -69,6 +72,11 @@ def parse_aprs_event(
 
 
 def parse_aprs_frame(frame: str) -> PositionEvent | MessageEvent:
+    return parse_aprs_event(frame)
+
+
+def decode_aprs_frame(frame: str) -> PositionEvent | MessageEvent:
+    """Operator-friendly alias for APRS RX decoding."""
     return parse_aprs_event(frame)
 
 
@@ -151,11 +159,11 @@ def canonical_to_aprs_event(
     if not source_id:
         raise APRSParseError("canonical APRS event missing source callsign")
 
-    raw_payload: dict[str, object] = {"canonical": canonical}
-    if raw_context:
-        raw_payload.update(raw_context)
-    if ingress_adapter:
-        raw_payload["ingress_adapter"] = ingress_adapter
+    raw_payload = build_raw_payload(
+        canonical=canonical,
+        ingress_adapter=ingress_adapter,
+        raw_context=raw_context,
+    )
 
     if text["text"]:
         return MessageEvent(
@@ -176,7 +184,6 @@ def canonical_to_aprs_event(
         type=str(meta["source_subtype"] or "unit"),
         lat=float(position["lat"]),
         lon=float(position["lon"]),
-        source=Source.APRS,
         tactical_name=str(identity["short_name"]) if identity["short_name"] else None,
         message=str(text["comment"]) if text["comment"] else None,
         symbol_table=str(canonical["comms"]["symbol_table"]) if canonical["comms"]["symbol_table"] else None,
@@ -187,6 +194,7 @@ def canonical_to_aprs_event(
         owner_id=str(canonical["sartrack"]["custom"].get("owner_callsign"))
         if isinstance(canonical["sartrack"]["custom"], dict) and canonical["sartrack"]["custom"].get("owner_callsign")
         else None,
+        source=source,
         raw=raw_payload,
     )
 
