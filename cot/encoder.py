@@ -97,7 +97,8 @@ def encode_message_to_cot_xml(event: MessageEvent) -> str:
     now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(event.timestamp))
     stale = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(event.timestamp + event.ttl))
     chatroom, destination = _chat_route(event)
-    message_uid = f"GeoChat.{event.id}.{chatroom}.{event.message_id or event.timestamp}"
+    message_token = str(event.message_id or event.timestamp)
+    message_uid = f"GeoChat.{event.id}.{chatroom}.{message_token}"
 
     root = ET.Element(
         "event",
@@ -129,7 +130,8 @@ def encode_message_to_cot_xml(event: MessageEvent) -> str:
         {
             "chatroom": chatroom,
             "groupOwner": "false",
-            "id": str(event.message_id or event.timestamp),
+            "id": chatroom,
+            "messageId": message_token,
             "senderCallsign": str(event.id),
         },
     )

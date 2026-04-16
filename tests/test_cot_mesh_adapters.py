@@ -367,6 +367,7 @@ class CoTParserTests(unittest.TestCase):
         xml = encode_message_to_cot_xml(event)
 
         self.assertIn('chatroom="BLN13"', xml)
+        self.assertIn('__chat chatroom="BLN13" groupOwner="false" id="BLN13" messageId=', xml)
         self.assertIn('<marti><dest callsign="BLN13"', xml)
 
 
