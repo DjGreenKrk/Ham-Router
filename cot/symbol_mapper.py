@@ -3,13 +3,14 @@ from __future__ import annotations
 """APRS <-> CoT symbol/category mapping backed by aprs_cot_fallback.json."""
 
 import json
+import sys
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
 
-FALLBACK_PATH = Path(__file__).resolve().parent.parent / "aprs_cot_fallback.json"
+SOURCE_FALLBACK_PATH = Path(__file__).resolve().parent.parent / "aprs_cot_fallback.json"
 
 
 @dataclass(frozen=True, slots=True)
@@ -23,7 +24,7 @@ class APRSCotSymbol:
 
 @lru_cache(maxsize=1)
 def _mapping_data() -> dict[str, Any]:
-    with FALLBACK_PATH.open("r", encoding="utf-8") as handle:
+    with _load_mapping_path().open("r", encoding="utf-8") as handle:
         return json.load(handle)
 
 
@@ -73,7 +74,9 @@ def save_symbol_mapping_document(document: dict[str, Any]) -> dict[str, Any]:
         "default": dict(document.get("default", {})),
         "symbols": dict(sorted(document.get("symbols", {}).items())),
     }
-    with FALLBACK_PATH.open("w", encoding="utf-8") as handle:
+    path = _persist_mapping_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as handle:
         json.dump(normalized, handle, indent=2, ensure_ascii=True)
         handle.write("\n")
     _mapping_data.cache_clear()
@@ -214,6 +217,31 @@ def _infer_aprs_category(
     if entity_kind == "station":
         return "person"
     return "unknown"
+
+
+def _load_mapping_path() -> Path:
+    override_path = _persist_mapping_path()
+    if override_path.exists():
+        return override_path
+    bundled_path = _bundled_mapping_path()
+    if bundled_path.exists():
+        return bundled_path
+    return SOURCE_FALLBACK_PATH
+
+
+def _persist_mapping_path() -> Path:
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().with_name("aprs_cot_fallback.json")
+    return SOURCE_FALLBACK_PATH
+
+
+def _bundled_mapping_path() -> Path:
+    if getattr(sys, "frozen", False):
+        meipass = getattr(sys, "_MEIPASS", None)
+        if meipass:
+            return Path(meipass) / "aprs_cot_fallback.json"
+        return Path(sys.executable).resolve().parent / "_internal" / "aprs_cot_fallback.json"
+    return SOURCE_FALLBACK_PATH
 
 
 __all__ = [

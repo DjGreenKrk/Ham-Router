@@ -6,6 +6,7 @@ __pycache__/
 
 venv/
 .env/
+.venv312/
 
 logs/
 *.log
@@ -23,3 +24,4 @@ run_meshtasticd_node0_4404.bat
 run_meshtasticd_node1_4405.bat
 run_meshtasticd_node2_4406.bat
 run_meshtasticd_native.bat
+APRS-CoT-Gateway.spec

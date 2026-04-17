@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import ast
+import importlib.util
 import logging
 import pprint
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -127,6 +129,22 @@ MESH_ADAPTERS = [{'name': 'mesh4405',
   'reconnect_backoff_seconds': (2.0, 5.0, 10.0)}]
 
 
+_PERSISTED_CONFIG_NAMES = (
+    "AGWPE",
+    "AGWPE_SERVER",
+    "APRS_IS_SERVER",
+    "KISS",
+    "SARTRACK_TCP",
+    "SARTRACK_APRS",
+    "COT",
+    "GUI",
+    "LOGGING",
+    "DEMO",
+    "MESH_CALLSIGN_ALIASES",
+    "MESH_ADAPTERS",
+)
+
+
 @dataclass(slots=True)
 class DemoConfig:
     demo_enabled: bool
@@ -158,6 +176,8 @@ class GatewayConfig:
 
 
 def load_config() -> GatewayConfig:
+    _apply_runtime_overrides()
+
     mesh_adapters = [
         MeshtasticConfig(
             name=str(item["name"]),
@@ -428,7 +448,9 @@ def persist_mesh_adapter_config(config: MeshtasticConfig) -> None:
 
 
 def _replace_top_level_assignments(values: dict[str, object]) -> None:
-    path = Path(__file__)
+    path = _persist_target_path()
+    if not path.exists():
+        _initialize_runtime_config(path)
     source = path.read_text(encoding="utf-8")
     tree = ast.parse(source)
     lines = source.splitlines(keepends=True)
@@ -454,3 +476,39 @@ def _replace_top_level_assignments(values: dict[str, object]) -> None:
         globals()[name] = values[name]
 
     path.write_text("".join(lines), encoding="utf-8")
+
+
+def _apply_runtime_overrides() -> None:
+    if not getattr(sys, "frozen", False):
+        return
+
+    path = _persist_target_path()
+    if not path.exists():
+        return
+
+    spec = importlib.util.spec_from_file_location("runtime_config", path)
+    if spec is None or spec.loader is None:
+        return
+
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    for name in _PERSISTED_CONFIG_NAMES:
+        if hasattr(module, name):
+            globals()[name] = getattr(module, name)
+
+
+def _persist_target_path() -> Path:
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().with_name("runtime_config.py")
+    return Path(__file__)
+
+
+def _initialize_runtime_config(path: Path) -> None:
+    rendered_sections = [
+        "# Runtime overrides for the packaged gateway.\n",
+        "# This file is created next to the executable on first config save.\n\n",
+    ]
+    for name in _PERSISTED_CONFIG_NAMES:
+        rendered = pprint.pformat(globals()[name], width=100, sort_dicts=False)
+        rendered_sections.append(f"{name} = {rendered}\n\n")
+    path.write_text("".join(rendered_sections), encoding="utf-8")

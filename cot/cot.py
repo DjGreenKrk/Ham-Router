@@ -5,6 +5,7 @@ import configparser
 import logging
 import socket
 import struct
+import warnings
 from dataclasses import dataclass
 from urllib.parse import urlparse
 
@@ -15,7 +16,10 @@ from cot.encoder import encode_event_to_cot_xml, encode_message_to_cot_xml, posi
 from cot.parser import CoTParseError, parse_cot_xml
 
 try:
-    import pytak
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", message=r"No module named 'cryptography'", category=UserWarning)
+        warnings.filterwarnings("ignore", message=r"No module named 'aiohttp'", category=UserWarning)
+        import pytak
 except ImportError:  # pragma: no cover - exercised indirectly in runtime
     pytak = None
 
@@ -278,11 +282,7 @@ class CoTAdapter:
                 await self._start_single_rx_listener(listen_url)
                 started += 1
             except Exception as exc:
-                self.log.warning(
-                    "STATE | rx-listener-error | adapter=cot listen_url=%s error=%s",
-                    listen_url,
-                    exc,
-                )
+                self._log_rx_listener_error(listen_url, exc)
 
         if started == 0:
             self.log.warning("STATE | rx-unavailable | adapter=cot reason=no-listeners-started")
@@ -372,6 +372,9 @@ class CoTAdapter:
         except CoTParseError as exc:
             self.log.warning("RX | invalid | adapter=cot listen_url=%s peer=%s error=%s", listen_url, peer, exc)
             return
+        except Exception as exc:
+            self.log.warning("RX | dropped | adapter=cot listen_url=%s peer=%s reason=unexpected-parse-error error=%s", listen_url, peer, exc)
+            return
 
         if isinstance(event.raw, dict):
             event.raw["ingress_adapter"] = "cot"
@@ -445,6 +448,20 @@ class CoTAdapter:
             writer.close()
             await writer.wait_closed()
             self.log.info("STATE | rx-client-disconnected | adapter=cot listen_url=%s peer=%s", listen_url, peer)
+
+    def _log_rx_listener_error(self, listen_url: str, exc: Exception) -> None:
+        if isinstance(exc, OSError) and getattr(exc, "winerror", None) == 10013:
+            self.log.info(
+                "STATE | rx-listener-skipped | adapter=cot listen_url=%s reason=permission-denied detail=%s",
+                listen_url,
+                exc,
+            )
+            return
+        self.log.warning(
+            "STATE | rx-listener-error | adapter=cot listen_url=%s error=%s",
+            listen_url,
+            exc,
+        )
 
 
 def build_cot_event(event: PositionEvent) -> str:

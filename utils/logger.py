@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import sys
 from pathlib import Path
 
 from core.state import StateStore, StateStoreLogHandler
@@ -40,7 +41,7 @@ def setup_logging(
     disabled_logger_prefixes: list[str] | None = None,
     disabled_logger_names: list[str] | None = None,
 ) -> None:
-    path = log_path or DEFAULT_LOG_PATH
+    path = _resolve_log_path(log_path)
     path.parent.mkdir(parents=True, exist_ok=True)
 
     root = logging.getLogger()
@@ -73,3 +74,11 @@ def setup_logging(
         state_handler.addFilter(prefix_filter)
         state_handler.addFilter(exact_filter)
         root.addHandler(state_handler)
+
+
+def _resolve_log_path(log_path: Path | None) -> Path:
+    if log_path is not None:
+        return Path(log_path)
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent / DEFAULT_LOG_PATH
+    return DEFAULT_LOG_PATH
