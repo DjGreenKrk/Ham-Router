@@ -8,6 +8,12 @@ import xml.etree.ElementTree as ET
 from core.canonical import empty_canonical_event
 from core.model import MessageEvent, PositionEvent
 from cot.symbol_mapper import map_aprs_symbol_to_cot
+from cot.tak_mapper import (
+    apply_tak_metadata_to_canonical,
+    message_event_chat_route,
+    message_event_to_tak_common,
+    position_event_to_tak_common,
+)
 
 
 def encode_event_to_cot_xml(event: PositionEvent) -> str:
@@ -16,6 +22,7 @@ def encode_event_to_cot_xml(event: PositionEvent) -> str:
     tak = canonical["tak"]
     identity = canonical["identity"]
     text = canonical["text"]
+    common = position_event_to_tak_common(event)
 
     now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(event.timestamp))
     stale = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(event.timestamp + event.ttl))
@@ -49,17 +56,19 @@ def encode_event_to_cot_xml(event: PositionEvent) -> str:
         detail,
         "contact",
         {
-            "callsign": str(tak["contact_callsign"] or identity["short_name"] or identity["uid"] or event.id),
+            "callsign": str(common.contact_callsign or tak["contact_callsign"] or identity["short_name"] or identity["uid"] or event.id),
         },
     )
     ET.SubElement(
         detail,
         "__group",
         {
-            "name": str(tak["tak_group_name"] or "Ham Router"),
-            "role": str(tak["tak_group_role"] or _default_group_role(event)),
+            "name": str(common.cot_group_name or tak["tak_group_name"] or "Ham Router"),
+            "role": str(common.cot_group_role or tak["tak_group_role"] or _default_group_role(event)),
         },
     )
+    if common.battery is not None:
+        ET.SubElement(detail, "status", {"battery": str(common.battery)})
     if event.symbol_table or event.symbol_code:
         symbol_mapping = map_aprs_symbol_to_cot(
             event.symbol_table,
@@ -96,9 +105,10 @@ def encode_event_to_cot_xml(event: PositionEvent) -> str:
 def encode_message_to_cot_xml(event: MessageEvent) -> str:
     now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(event.timestamp))
     stale = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(event.timestamp + event.ttl))
-    chatroom, destination = _chat_route(event)
+    chatroom, destination = message_event_chat_route(event)
     message_token = str(event.message_id or event.timestamp)
     message_uid = f"GeoChat.{event.id}.{chatroom}.{message_token}"
+    common = message_event_to_tak_common(event)
 
     root = ET.Element(
         "event",
@@ -124,6 +134,17 @@ def encode_message_to_cot_xml(event: MessageEvent) -> str:
         },
     )
     detail = ET.SubElement(root, "detail")
+    ET.SubElement(detail, "contact", {"callsign": common.contact_callsign})
+    ET.SubElement(
+        detail,
+        "__group",
+        {
+            "name": common.cot_group_name,
+            "role": common.cot_group_role,
+        },
+    )
+    if common.battery is not None:
+        ET.SubElement(detail, "status", {"battery": str(common.battery)})
     chat = ET.SubElement(
         detail,
         "__chat",
@@ -166,6 +187,7 @@ def position_event_to_canonical(event: PositionEvent) -> dict[str, object]:
         entity_kind=event.entity_kind,
         prefer_marker_for_objects=event.is_object(),
     )
+    common = position_event_to_tak_common(event)
     canonical = empty_canonical_event()
     canonical["meta"]["source_format"] = "cot_xml"
     canonical["meta"]["source_subtype"] = "position"
@@ -187,59 +209,19 @@ def position_event_to_canonical(event: PositionEvent) -> dict[str, object]:
     canonical["tak"]["how"] = "m-g"
     canonical["tak"]["start_utc"] = canonical["position"]["timestamp_utc"]
     canonical["tak"]["stale_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(event.timestamp + event.ttl))
-    canonical["tak"]["contact_callsign"] = _contact_callsign(event)
-    canonical["tak"]["tak_group_name"] = "Ham Router"
-    canonical["tak"]["tak_group_role"] = _default_group_role(event)
-    return canonical
-
-
-def _contact_callsign(event: PositionEvent) -> str:
-    if event.is_object():
-        return event.tactical_name or event.object_name or event.id
-    return event.tactical_name or event.id
+    return apply_tak_metadata_to_canonical(
+        canonical,
+        contact_callsign=common.contact_callsign,
+        cot_group_name=common.cot_group_name,
+        cot_group_role=common.cot_group_role,
+        battery=common.battery,
+    )
 
 
 def _default_group_role(event: PositionEvent) -> str:
     if event.is_object():
         return "Waypoint"
     return "Team Member"
-
-
-def _chat_route(event: MessageEvent) -> tuple[str, str]:
-    target = (event.target or "").strip()
-    subtype = _message_subtype(event)
-
-    if subtype == "bulletin":
-        bulletin_room = target or "BULLETIN"
-        return bulletin_room, bulletin_room
-
-    if subtype == "group_message":
-        source_chat = (event.id or "").strip() or "UNKNOWN"
-        return source_chat, source_chat
-
-    if not target:
-        source_chat = (event.id or "").strip() or "UNKNOWN"
-        return source_chat, source_chat
-
-    return target, target
-
-
-def _message_subtype(event: MessageEvent) -> str:
-    raw = event.raw if isinstance(event.raw, dict) else {}
-    canonical = raw.get("canonical")
-    if isinstance(canonical, dict):
-        meta = canonical.get("meta")
-        if isinstance(meta, dict):
-            subtype = str(meta.get("source_subtype") or "").strip()
-            if subtype:
-                return subtype
-
-    target = (event.target or "").strip().upper()
-    if target.startswith("BLN"):
-        return "bulletin"
-    if target.startswith("TEAM") or target in {"GRUPA", "GROUP", "ALL"}:
-        return "group_message"
-    return "private_message"
 
 __all__ = [
     "encode_message_to_cot_xml",

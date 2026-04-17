@@ -8,7 +8,7 @@ from cot.parser import canonical_to_cot_event, parse_cot_canonical, parse_cot_xm
 from cot.symbol_mapper import categorize_cot_type, map_aprs_symbol_to_cot, map_cot_type_to_aprs_symbol
 from core.model import MessageEvent, PositionEvent, Source
 from mesh.parser import decode_mesh_packet, decode_mesh_text_payload
-from mesh.encoder import encode_position_payload, encode_text_payload
+from mesh.encoder import encode_mesh_tak_packet, encode_position_payload, encode_text_payload
 from mesh.mesh_filter import MeshFilter
 
 
@@ -80,6 +80,268 @@ class MeshDecoderTests(unittest.TestCase):
         self.assertEqual(decoded.target, "SP9PET-10")
         self.assertEqual(decoded.message, "test")
         self.assertEqual(decoded.message_id, "01")
+
+    def test_roundtrip_mesh_tak_station_position(self) -> None:
+        event = PositionEvent(
+            id="N0CALL-10",
+            entity_kind="station",
+            type="position",
+            lat=50.0647,
+            lon=19.9450,
+            alt=200,
+            source=Source.SARTRACK,
+        )
+
+        payload, summary = encode_mesh_tak_packet(event)
+        packet = {
+            "id": 101,
+            "fromId": "!abcd1234",
+            "toId": "^all",
+            "decoded": {
+                "portnum": "ATAK_PLUGIN",
+                "payload": payload,
+            },
+        }
+
+        decoded = decode_mesh_packet(packet, source_id="N0CALL-10")
+
+        self.assertEqual(summary["variant"], "pli")
+        self.assertIsInstance(decoded, PositionEvent)
+        assert isinstance(decoded, PositionEvent)
+        self.assertEqual(decoded.id, "N0CALL-10")
+        self.assertAlmostEqual(decoded.lat or 0.0, 50.0647, places=4)
+        self.assertAlmostEqual(decoded.lon or 0.0, 19.9450, places=4)
+        self.assertEqual(int(decoded.alt or 0), 200)
+
+    def test_roundtrip_mesh_tak_object_position(self) -> None:
+        event = PositionEvent(
+            id="OBJ1",
+            entity_kind="object",
+            type="object",
+            lat=50.1,
+            lon=19.1,
+            tactical_name="pin-1",
+            message="marker",
+            object_name="OBJ1",
+            owner_id="N0CALL-10",
+            source=Source.SARTRACK,
+        )
+
+        payload, summary = encode_mesh_tak_packet(event, detail_enabled=True)
+        packet = {
+            "id": 102,
+            "fromId": "!abcd1234",
+            "toId": "^all",
+            "decoded": {
+                "portnum": "ATAK_PLUGIN",
+                "payload": payload,
+            },
+        }
+
+        decoded = decode_mesh_packet(packet, source_id="N0CALL-10")
+
+        self.assertEqual(summary["variant"], "pli+detail")
+        self.assertIsInstance(decoded, PositionEvent)
+        assert isinstance(decoded, PositionEvent)
+        self.assertEqual(decoded.entity_kind, "object")
+        self.assertEqual(decoded.object_name, "OBJ1")
+        self.assertEqual(decoded.owner_id, "N0CALL-10")
+        self.assertEqual(decoded.tactical_name, "pin-1")
+
+    def test_roundtrip_mesh_tak_private_message(self) -> None:
+        event = MessageEvent(
+            id="N0CALL-10",
+            target="SP9PET-10",
+            message="test",
+            source=Source.SARTRACK,
+        )
+
+        payload, summary = encode_mesh_tak_packet(event)
+        packet = {
+            "id": 103,
+            "fromId": "!abcd1234",
+            "toId": "^all",
+            "decoded": {
+                "portnum": "ATAK_PLUGIN",
+                "payload": payload,
+            },
+        }
+
+        decoded = decode_mesh_packet(packet, source_id="N0CALL-10")
+
+        self.assertEqual(summary["variant"], "chat")
+        self.assertIsInstance(decoded, MessageEvent)
+        assert isinstance(decoded, MessageEvent)
+        self.assertEqual(decoded.id, "N0CALL-10")
+        self.assertEqual(decoded.target, "SP9PET-10")
+        self.assertEqual(decoded.message, "test")
+
+    def test_roundtrip_mesh_tak_group_message(self) -> None:
+        event = MessageEvent(
+            id="N0CALL-10",
+            target="TEAM1",
+            message="group hello",
+            source=Source.SARTRACK,
+            raw={"canonical": {"meta": {"source_subtype": "group_message"}}},
+        )
+
+        payload, _ = encode_mesh_tak_packet(event)
+        packet = {
+            "id": 104,
+            "fromId": "!abcd1234",
+            "toId": "^all",
+            "decoded": {
+                "portnum": "ATAK_PLUGIN",
+                "payload": payload,
+            },
+        }
+
+        decoded = decode_mesh_packet(packet, source_id="N0CALL-10")
+
+        self.assertIsInstance(decoded, MessageEvent)
+        assert isinstance(decoded, MessageEvent)
+        self.assertEqual(decoded.target, "TEAM1")
+        self.assertEqual(decoded.message, "group hello")
+        self.assertEqual(decoded.raw["canonical"]["meta"]["source_subtype"], "group_message")
+
+    def test_roundtrip_mesh_tak_bulletin_message(self) -> None:
+        event = MessageEvent(
+            id="N0CALL-10",
+            target="BLN13",
+            message="bulletin",
+            source=Source.SARTRACK,
+            raw={"canonical": {"meta": {"source_subtype": "bulletin"}}},
+        )
+
+        payload, _ = encode_mesh_tak_packet(event)
+        packet = {
+            "id": 105,
+            "fromId": "!abcd1234",
+            "toId": "^all",
+            "decoded": {
+                "portnum": "ATAK_PLUGIN",
+                "payload": payload,
+            },
+        }
+
+        decoded = decode_mesh_packet(packet, source_id="N0CALL-10")
+
+        self.assertIsInstance(decoded, MessageEvent)
+        assert isinstance(decoded, MessageEvent)
+        self.assertEqual(decoded.target, "BLN13")
+        self.assertEqual(decoded.raw["canonical"]["meta"]["source_subtype"], "bulletin")
+
+    def test_mesh_tak_preserves_group_and_status_metadata(self) -> None:
+        event = PositionEvent(
+            id="N0CALL-10",
+            entity_kind="station",
+            type="position",
+            lat=50.0,
+            lon=19.0,
+            source=Source.SARTRACK,
+            raw={
+                "canonical": {
+                    "tak": {
+                        "tak_group_name": "Cyan",
+                        "tak_group_role": "Team Member",
+                    },
+                    "telemetry": {
+                        "battery_pct": 78,
+                    },
+                }
+            },
+        )
+
+        payload, _ = encode_mesh_tak_packet(event)
+        packet = {
+            "id": 106,
+            "fromId": "!abcd1234",
+            "toId": "^all",
+            "decoded": {
+                "portnum": "ATAK_PLUGIN",
+                "payload": payload,
+            },
+        }
+
+        decoded = decode_mesh_packet(packet, source_id="N0CALL-10")
+
+        self.assertIsInstance(decoded, PositionEvent)
+        assert isinstance(decoded, PositionEvent)
+        canonical = decoded.raw["canonical"]
+        self.assertEqual(canonical["tak"]["tak_group_name"], "Cyan")
+        self.assertEqual(canonical["telemetry"]["battery_pct"], 78)
+
+    def test_mesh_tak_compressed_detail_rx_succeeds(self) -> None:
+        event = PositionEvent(
+            id="OBJ2",
+            entity_kind="object",
+            type="object",
+            lat=50.1,
+            lon=19.1,
+            tactical_name="pin-2",
+            message="marker",
+            object_name="OBJ2",
+            owner_id="N0CALL-10",
+            source=Source.SARTRACK,
+        )
+
+        payload, summary = encode_mesh_tak_packet(
+            event,
+            detail_enabled=True,
+            detail_compress=True,
+            detail_compress_threshold=1,
+        )
+        packet = {
+            "id": 107,
+            "fromId": "!abcd1234",
+            "toId": "^all",
+            "decoded": {
+                "portnum": "ATAK_PLUGIN",
+                "payload": payload,
+            },
+        }
+
+        decoded = decode_mesh_packet(packet, source_id="N0CALL-10")
+
+        self.assertTrue(summary["compressed"])
+        self.assertIsInstance(decoded, PositionEvent)
+        assert isinstance(decoded, PositionEvent)
+        self.assertEqual(decoded.object_name, "OBJ2")
+
+    def test_mesh_tak_malformed_compressed_detail_fails_safely(self) -> None:
+        from meshtastic.protobuf import atak_pb2
+
+        tak = atak_pb2.TAKPacket()
+        tak.is_compressed = True
+        tak.detail = b"not-valid-zlib"
+        packet = {
+            "id": 108,
+            "fromId": "!abcd1234",
+            "toId": "^all",
+            "decoded": {
+                "portnum": "ATAK_PLUGIN",
+                "payload": tak.SerializeToString(),
+            },
+        }
+
+        decoded = decode_mesh_packet(packet, source_id="N0CALL-10")
+
+        self.assertIsNone(decoded)
+
+    def test_mesh_tak_malformed_protobuf_fails_safely(self) -> None:
+        packet = {
+            "id": 109,
+            "fromId": "!abcd1234",
+            "toId": "^all",
+            "decoded": {
+                "portnum": "ATAK_PLUGIN",
+                "payload": b"not-a-real-protobuf",
+            },
+        }
+
+        decoded = decode_mesh_packet(packet, source_id="N0CALL-10")
+
+        self.assertIsNone(decoded)
 
 
 class MeshFilterTests(unittest.TestCase):

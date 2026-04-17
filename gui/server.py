@@ -772,7 +772,13 @@ N0CALL-10 -> SP9PET-10 ?APRSS</button>
               ${{renderField('stale_seconds', 'Stale Seconds', 'number')}}
               ${{renderField('destination_id', 'Destination ID')}}
               ${{renderField('aprs_channel_index', 'Mesh Channel Index', 'number')}}
+              ${{renderField('transport_mode', 'Mesh Transport Mode')}}
               ${{renderField('position_transport_mode', 'Position Mode')}}
+              ${{editable.has('tak_rx_enabled') ? `<label>Mesh TAK RX <input data-key="tak_rx_enabled" type="checkbox" ${{config.tak_rx_enabled ? 'checked' : ''}}></label>` : ''}}
+              ${{editable.has('tak_tx_enabled') ? `<label>Mesh TAK TX <input data-key="tak_tx_enabled" type="checkbox" ${{config.tak_tx_enabled ? 'checked' : ''}}></label>` : ''}}
+              ${{editable.has('tak_detail_enabled') ? `<label>Mesh TAK Detail <input data-key="tak_detail_enabled" type="checkbox" ${{config.tak_detail_enabled ? 'checked' : ''}}></label>` : ''}}
+              ${{editable.has('tak_detail_compress') ? `<label>Mesh TAK Compress <input data-key="tak_detail_compress" type="checkbox" ${{config.tak_detail_compress ? 'checked' : ''}}></label>` : ''}}
+              ${{renderField('tak_detail_compress_threshold', 'Mesh TAK Compress Threshold', 'number')}}
               ${{renderField('server_name', 'Server Name')}}
               ${{renderField('title', 'Title')}}
               ${{clientInfoHtml}}

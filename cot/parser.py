@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 from core.canonical import empty_canonical_event
 from core.model import MessageEvent, PositionEvent, Source, build_raw_payload
 from cot.symbol_mapper import categorize_cot_type, map_cot_type_to_aprs_symbol
+from cot.tak_mapper import apply_tak_metadata_to_canonical, classify_message_subtype, merge_tak_common_into_position_event
 
 
 class CoTParseError(ValueError):
@@ -71,6 +72,9 @@ def parse_cot_canonical(xml_text: str) -> dict[str, object]:
     marti_dest: str | None = None
     contact_callsign: str | None = None
     droid_callsign: str | None = None
+    group_name: str | None = None
+    group_role: str | None = None
+    battery_pct: int | None = None
     if detail is not None:
         remarks_elem = detail.find("remarks")
         if remarks_elem is not None:
@@ -85,6 +89,16 @@ def parse_cot_canonical(xml_text: str) -> dict[str, object]:
         droid_elem = detail.find("uid")
         if droid_elem is not None and droid_elem.attrib.get("Droid"):
             droid_callsign = str(droid_elem.attrib.get("Droid")).strip() or None
+        group_elem = detail.find("__group")
+        if group_elem is not None:
+            group_name = str(group_elem.attrib.get("name") or "").strip() or None
+            group_role = str(group_elem.attrib.get("role") or "").strip() or None
+        status_elem = detail.find("status")
+        if status_elem is not None and status_elem.attrib.get("battery") not in (None, ""):
+            try:
+                battery_pct = int(float(status_elem.attrib.get("battery")))
+            except (TypeError, ValueError):
+                battery_pct = None
         object_elem = detail.find("ham_router_object")
         if object_elem is not None:
             object_meta = {str(key): str(value) for key, value in object_elem.attrib.items()}
@@ -148,7 +162,13 @@ def parse_cot_canonical(xml_text: str) -> dict[str, object]:
             "sender_callsign": chat_meta.get("senderCallsign"),
             "target": preferred_target,
         }
-        return canonical
+        return apply_tak_metadata_to_canonical(
+            canonical,
+            contact_callsign=contact_callsign or droid_callsign,
+            cot_group_name=group_name,
+            cot_group_role=group_role,
+            battery=battery_pct,
+        )
 
     point = root.find("point")
     if point is None:
@@ -206,7 +226,13 @@ def parse_cot_canonical(xml_text: str) -> dict[str, object]:
     canonical["comms"]["symbol_table"] = aprs_meta.get("symbol_table") or aprs_symbol.symbol_table
     canonical["comms"]["symbol_code"] = aprs_meta.get("symbol_code") or aprs_symbol.symbol_code
     canonical["sartrack"]["custom"] = object_meta or None
-    return canonical
+    return apply_tak_metadata_to_canonical(
+        canonical,
+        contact_callsign=contact_callsign or droid_callsign,
+        cot_group_name=group_name,
+        cot_group_role=group_role,
+        battery=battery_pct,
+    )
 
 
 def canonical_to_cot_event(
@@ -238,6 +264,7 @@ def canonical_to_cot_event(
             source=Source.COT,
             raw=build_raw_payload(canonical=canonical, raw_context=raw),
         )
+        canonical["meta"]["source_subtype"] = classify_message_subtype(event.target, event.message)
         _log.debug(
             "CoT canonical -> message source=%s target=%s message_id=%r",
             event.id,
@@ -290,6 +317,11 @@ def canonical_to_cot_event(
         symbol_code=symbol_code,
         source=Source.COT,
         raw=build_raw_payload(canonical=canonical, raw_context=raw),
+    )
+    event = merge_tak_common_into_position_event(
+        event,
+        contact_callsign=str(tak.get("contact_callsign") or "").strip() or None,
+        device_callsign=str(identity.get("callsign") or "").strip() or None,
     )
     _log.debug(
         "CoT canonical -> position id=%s entity=%s object=%s owner=%s tactical=%r",

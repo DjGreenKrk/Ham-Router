@@ -72,6 +72,7 @@ async def main() -> None:
         level=app_config.log_level,
         state_store=state_store,
         disabled_logger_prefixes=app_config.disabled_logger_prefixes,
+        disabled_logger_names=app_config.disabled_logger_names,
     )
     log = logging.getLogger("main")
     aprs = AGWPEAdapter(app_config.agwpe)
@@ -201,7 +202,13 @@ async def main() -> None:
                 "port",
                 "destination_id",
                 "aprs_channel_index",
+                "transport_mode",
                 "position_transport_mode",
+                "tak_rx_enabled",
+                "tak_tx_enabled",
+                "tak_detail_enabled",
+                "tak_detail_compress",
+                "tak_detail_compress_threshold",
             ),
         )
     gui = GuiServer(
