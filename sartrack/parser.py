@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+"""SARTrack line parser producing runtime events plus optional canonical metadata."""
+
 import logging
 from typing import Iterable
 
 from core.canonical import empty_canonical_event, iso_utc_now
-from core.model import MessageEvent, PositionEvent, Source
+from core.model import MessageEvent, PositionEvent, Source, build_raw_payload
 
 
 log = logging.getLogger("sartrack.parser")
@@ -14,14 +16,26 @@ class SARTrackParseError(ValueError):
     pass
 
 
-def parse_line(line: str) -> PositionEvent | MessageEvent | None:
+def parse_sartrack_event(
+    line: str,
+    *,
+    source: Source = Source.SARTRACK,
+    ingress_adapter: str | None = None,
+    raw_context: dict[str, object] | None = None,
+) -> PositionEvent | MessageEvent | None:
+    """Parse a SARTrack text line into the runtime model."""
     raw = line.strip()
     if not raw:
         return None
 
     try:
         canonical = parse_sartrack_canonical(raw)
-        event = canonical_to_sartrack_event(canonical)
+        event = canonical_to_sartrack_event(
+            canonical,
+            source=source,
+            ingress_adapter=ingress_adapter,
+            raw_context=raw_context,
+        )
         log.debug(
             "SARTrack canonical -> %s source=%s subtype=%s target=%r",
             event.kind,
@@ -33,6 +47,15 @@ def parse_line(line: str) -> PositionEvent | MessageEvent | None:
     except SARTrackParseError as exc:
         log.warning("Unsupported SARTrack record: %s", exc)
         return None
+
+
+def parse_line(line: str) -> PositionEvent | MessageEvent | None:
+    return parse_sartrack_event(line)
+
+
+def decode_sartrack_line(line: str) -> PositionEvent | MessageEvent | None:
+    """Operator-friendly alias for SARTrack RX decoding."""
+    return parse_sartrack_event(line)
 
 
 def parse_sartrack_canonical(line: str) -> dict[str, object]:
@@ -188,7 +211,13 @@ def parse_sartrack_canonical(line: str) -> dict[str, object]:
     raise SARTrackParseError(f"unknown record type in line: {line}")
 
 
-def canonical_to_sartrack_event(canonical: dict[str, object]) -> PositionEvent | MessageEvent:
+def canonical_to_sartrack_event(
+    canonical: dict[str, object],
+    *,
+    source: Source = Source.SARTRACK,
+    ingress_adapter: str | None = None,
+    raw_context: dict[str, object] | None = None,
+) -> PositionEvent | MessageEvent:
     identity = canonical["identity"]
     position = canonical["position"]
     text = canonical["text"]
@@ -196,13 +225,19 @@ def canonical_to_sartrack_event(canonical: dict[str, object]) -> PositionEvent |
     if not source_id:
         raise SARTrackParseError("canonical SARTrack event missing source id")
 
+    raw_payload = build_raw_payload(
+        canonical=canonical,
+        ingress_adapter=ingress_adapter,
+        raw_context=raw_context,
+    )
+
     if text["text"]:
         return MessageEvent(
             id=str(source_id),
             message=str(text["text"]),
             target=str(canonical["sartrack"]["receiver"]) if canonical["sartrack"]["receiver"] else None,
-            source=Source.SARTRACK,
-            raw={"canonical": canonical},
+            source=source,
+            raw=raw_payload,
         )
 
     if position["lat"] is None or position["lon"] is None:
@@ -213,8 +248,8 @@ def canonical_to_sartrack_event(canonical: dict[str, object]) -> PositionEvent |
         lat=float(position["lat"]),
         lon=float(position["lon"]),
         message=str(text["comment"]) if text["comment"] else None,
-        source=Source.SARTRACK,
-        raw={"canonical": canonical},
+        source=source,
+        raw=raw_payload,
     )
 
 

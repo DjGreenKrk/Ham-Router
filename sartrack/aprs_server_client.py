@@ -4,7 +4,8 @@ import asyncio
 import logging
 from dataclasses import dataclass
 
-from aprs.parser import APRSParseError, parse_aprs_frame
+from aprs.parser import APRSParseError, parse_aprs_event
+from core.model import Source
 from core.router import EventRouter
 from core.state import StateStore
 
@@ -124,14 +125,16 @@ class SARTrackAPRSServerClient:
                 continue
 
             try:
-                event = parse_aprs_frame(raw)
+                event = parse_aprs_event(
+                    raw,
+                    source=Source.SARTRACK,
+                    ingress_adapter="sartrack_aprs",
+                    raw_context={"sartrack_aprs_line": raw},
+                )
             except APRSParseError as exc:
                 self.log.warning("RX | unsupported | adapter=sartrack.aprs error=%s", exc)
                 continue
 
-            if isinstance(event.raw, dict):
-                event.raw["ingress_adapter"] = "sartrack_aprs"
-                event.raw["sartrack_aprs_line"] = raw
             await router.publish(event)
 
 

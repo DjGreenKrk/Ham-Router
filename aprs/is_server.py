@@ -4,8 +4,8 @@ import asyncio
 import logging
 from dataclasses import dataclass
 
-from aprs.generator import build_message_packet, build_object_packet, build_position_packet
-from aprs.parser import APRSParseError, parse_aprs_frame
+from aprs.encoder import build_message_packet, build_object_packet, build_position_packet
+from aprs.parser import APRSParseError, parse_aprs_event
 from core.model import MessageEvent, PositionEvent, Source
 from core.router import EventRouter
 from core.state import StateStore
@@ -186,16 +186,18 @@ class APRSISServerAdapter:
                     continue
 
                 try:
-                    event = parse_aprs_frame(raw)
+                    event = parse_aprs_event(
+                        raw,
+                        source=Source.SARTRACK,
+                        ingress_adapter="aprs_is_server",
+                        raw_context={
+                            "aprs_is_peer": peer,
+                            "aprs_is_line": raw,
+                        },
+                    )
                 except APRSParseError as exc:
                     self.log.warning("RX | unsupported | adapter=aprs.is peer=%s error=%s", peer, exc)
                     continue
-
-                event.source = Source.SARTRACK
-                if isinstance(event.raw, dict):
-                    event.raw["ingress_adapter"] = "aprs_is_server"
-                    event.raw["aprs_is_peer"] = peer
-                    event.raw["aprs_is_line"] = raw
 
                 self.log.info("RX | accepted | adapter=aprs.is peer=%s frame=%s", peer, raw)
                 if self.router:

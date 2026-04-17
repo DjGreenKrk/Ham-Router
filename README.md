@@ -330,6 +330,7 @@ Pakiety z [requirements.txt](requirements.txt):
 - `fastapi`
 - `uvicorn`
 - `paho-mqtt`
+- `pytak`
 
 Zalecany Python:
 

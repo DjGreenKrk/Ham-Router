@@ -3,9 +3,7 @@ from __future__ import annotations
 import asyncio
 import logging
 
-from aprs.agwpe import AGWPEAdapter
-from aprs.agwpe_server import AGWPEServerAdapter
-from aprs.is_server import APRSISServerAdapter
+from aprs import AGWPEAdapter, AGWPEServerAdapter, APRSISServerAdapter
 from config import (
     DemoConfig,
     load_config,
@@ -21,11 +19,10 @@ from core.dedup import DedupCache
 from core.model import MessageEvent, PositionEvent, Source
 from core.router import EventRouter
 from core.state import StateStore
-from cot.cot import CoTAdapter
+from cot import CoTAdapter
 from gui import ConnectionControl, GuiServer
-from mesh.adapter import MeshtasticAdapter
-from sartrack.aprs_server_client import SARTrackAPRSServerClient
-from sartrack.tcp_server import SARTrackTCPServer
+from mesh import MeshtasticAdapter
+from sartrack import SARTrackAPRSServerClient, SARTrackTCPServer
 from utils.logger import setup_logging
 
 
@@ -75,6 +72,7 @@ async def main() -> None:
         level=app_config.log_level,
         state_store=state_store,
         disabled_logger_prefixes=app_config.disabled_logger_prefixes,
+        disabled_logger_names=app_config.disabled_logger_names,
     )
     log = logging.getLogger("main")
     aprs = AGWPEAdapter(app_config.agwpe)
@@ -183,7 +181,7 @@ async def main() -> None:
             get_config=cot.get_runtime_config,
             update_config=update_cot,
             reconnect=cot.reconnect_now,
-            editable_fields=("enabled",),
+            editable_fields=("enabled", "cot_url", "rx_enabled", "listen_url", "chat_listen_url", "pytak_no_hello", "tak_proto", "stale_seconds"),
         ),
     }
     for mesh_adapter in mesh_adapters:
@@ -204,7 +202,13 @@ async def main() -> None:
                 "port",
                 "destination_id",
                 "aprs_channel_index",
+                "transport_mode",
                 "position_transport_mode",
+                "tak_rx_enabled",
+                "tak_tx_enabled",
+                "tak_detail_enabled",
+                "tak_detail_compress",
+                "tak_detail_compress_threshold",
             ),
         )
     gui = GuiServer(
@@ -224,6 +228,7 @@ async def main() -> None:
     agwpe_server.attach_state_store(state_store)
     aprs_is_server.attach_state_store(state_store)
     cot.attach_state_store(state_store)
+    cot.attach_router(router)
     sartrack.attach_state_store(state_store)
     sartrack_aprs.attach_state_store(state_store)
     for mesh in mesh_adapters:
