@@ -17,3 +17,9 @@ build/
 
 .DS_Store
 manual aprs decode.md
+atak cot and mesh adapter proposition.md
+Perplexity_meshtak.md
+run_meshtasticd_node0_4404.bat
+run_meshtasticd_node1_4405.bat
+run_meshtasticd_node2_4406.bat
+run_meshtasticd_native.bat

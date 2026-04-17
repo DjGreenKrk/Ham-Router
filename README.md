@@ -1,151 +1,177 @@
-# Ham Router
+# APRS-CoT Gateway
 
-`Ham Router` is an offline field gateway for bridging SAR and radio-centric tools in a controlled local environment:
+Lokalna bramka do mostkowania ruchu pomiędzy:
 
 - `SARTrack`
-- `APRS / Dire Wolf / AGWPE`
+- `APRS`
 - `Meshtastic`
-- `CoT / ATAK` as a future-facing output path
+- `CoT / ATAK` jako wyjściem rozwojowym
 
-The current practical direction is:
+Projekt działa jako asynchroniczny router zdarzeń. Odbiera pozycje i wiadomości z kilku wejść, normalizuje je do wspólnego modelu, filtruje duplikaty i przekazuje dalej do aktywnych adapterów.
 
-`SARTrack -> Ham Router -> Meshtastic -> ATAK Meshtastic Plugin`
+Najbardziej praktyczne ścieżki w obecnej wersji:
 
-At the same time, APRS remains a first-class transport inside the project, especially for `SARTrack <-> Dire Wolf <-> gateway` interoperability and diagnostics.
+- `SARTrack -> lokalny serwer APRS-IS -> gateway -> Meshtastic`
+- `SARTrack -> Dire Wolf / AGWPE -> gateway -> Meshtastic`
+- `Meshtastic -> gateway -> APRS-IS / AGWPE server`
 
-## Current Status
+## Aktualny stan
 
-What is already implemented in the repository today:
+Repozytorium zawiera działającą implementację:
 
-- asyncio-based gateway runtime
-- central routing for `PositionEvent` and `MessageEvent`
-- defensive AGWPE RX with frame-size validation
-- AGWPE monitor RX and APRS TX
-- local APRS-IS style server for SARTrack clients
-- APRS parser with working support for:
-  - station positions
-  - APRS objects
-  - private messages
-  - `ack`
-  - encrypted SARTrack APRS messages like `[N1,...`
-  - group messages like `TEAM1`
-  - bulletins like `BLN1`
-  - `PING`
-  - queries like `?APRSS`
-  - SARTrack-style status responses like `!SARTrack v1.40C ...`
-- tactical name extraction from comments such as `[:testpin`
-- APRS object timestamp extraction from `DDHHMMz`
-- object symbol preservation via `symbol_table` and `symbol_code`
-- deduplication and basic loop protection
-- local web operator panel with status, events, logs and test TX
-- runtime config persistence back into `config.py`
-- Meshtastic TCP adapter with reconnect/backoff logic and outbound shaping
-- CoT adapter stub with a cleaner distinction between stations and objects
+- runtime `asyncio` z centralnym routerem zdarzeń
+- wspólny model `PositionEvent` i `MessageEvent`
+- deduplikację zdarzeń i podstawową ochronę przed pętlami
+- lokalny panel operatorski HTTP z podglądem stanu, zdarzeń, logów i testowym TX
+- trwały zapis części zmian runtime z GUI z powrotem do `config.py`
+- wejście APRS przez klienta `AGWPE`
+- serwer `AGWPE`, który potrafi przyjmować i nadawać ramki monitorowe `T` oraz `V`
+- lokalny serwer `APRS-IS` dla klientów SARTrack i innych klientów TCP
+- klient `SARTrack APRS`, który łączy się do zewnętrznego serwera APRS-IS i publikuje odebrane ramki do routera
+- natywny serwer `SARTrack TCP` dla prostych rekordów pozycji i wiadomości
+- adapter `Meshtastic TCP` z reconnectem, backoffem, odbiorem tekstu i pozycji oraz mapowaniem callsign <-> node
+- stub adaptera `CoT`
 
-## Architecture
+## Architektura
 
-Main project areas:
+Główne katalogi:
 
 - `core/`
-  - shared models
+  - model zdarzeń
   - router
-  - deduplication cache
-  - in-memory state store used by GUI and logs
+  - cache deduplikacji
+  - in-memory state store dla GUI i logów
 - `aprs/`
-  - AGWPE client adapter
-  - AGWPE server adapter
-  - APRS-IS style local server
-  - APRS parser
-  - APRS packet generators
+  - klient `AGWPE`
+  - serwer `AGWPE`
+  - lokalny serwer `APRS-IS`
+  - parser APRS
+  - generatory ramek APRS
 - `sartrack/`
-  - SARTrack TCP server
-  - SARTrack APRS client
+  - serwer `SARTrack TCP`
+  - klient `SARTrack APRS`
+  - parser prostych rekordów SARTrack
 - `mesh/`
-  - Meshtastic TCP adapter
-  - Meshtastic packet normalization/parser
+  - adapter `Meshtastic TCP`
+  - parser pakietów Meshtastic
 - `cot/`
-  - CoT stub adapter
-  - XML generation helpers
+  - adapter i generator XML CoT
 - `gui/`
-  - FastAPI-based operator panel
+  - panel operatorski oparty o `FastAPI`
 - `utils/`
-  - logging setup
+  - konfiguracja logowania
 
-Main runtime entrypoint:
+Punkty wejścia:
 
 - [main.py](main.py)
-
-Main operator configuration:
-
 - [config.py](config.py)
 
-## Internal Event Model
+## Model zdarzeń
 
-The gateway no longer treats every APRS position as the same kind of thing.
-
-`PositionEvent` now distinguishes between:
+Gateway rozróżnia dwa typy pozycji:
 
 - `station`
 - `object`
 
-This matters because a SARTrack station and a SARTrack object are not the same semantic entity.
+To rozróżnienie jest używane przy:
 
-Examples:
+- generowaniu APRS TX
+- prezentacji zdarzeń w GUI
+- budowie waypointów Meshtastic
+- kształtowaniu przyszłego wyjścia CoT
 
-- station position:
-  - callsign-driven
-  - typically an operator, radio, node or client
-- APRS object:
-  - generated object id like `M21590410`
-  - human-entered tactical name like `testpin`
-  - owner/source callsign like `N0CALL-10`
-  - APRS icon preserved as `symbol_table + symbol_code`
+`PositionEvent` przechowuje między innymi:
 
-This distinction is already used in:
+- `id`
+- `lat`, `lon`
+- `entity_kind`
+- `tactical_name`
+- `object_name`
+- `owner_id`
+- `symbol_table`, `symbol_code`
 
-- APRS TX
-- GUI recent events
-- CoT shaping
-- Meshtastic outbound payload shaping
+`MessageEvent` przechowuje między innymi:
 
-## Working Data Flows
+- `id`
+- `target`
+- `message`
+- `message_id`
 
-Working or partially working flows in the current repository:
+## Obsługiwane wejścia i wyjścia
 
-1. `SARTrack -> KISS -> Dire Wolf -> AGWPE -> Ham Router`
-2. `SARTrack -> local APRS-IS server -> Ham Router`
-3. `APRS position/object/message -> internal event -> router`
-4. `Router -> Meshtastic adapter`
-5. `Router -> CoT stub`
+### APRS przez AGWPE klienta
 
-Useful current APRS path for SARTrack clients:
+Adapter `aprs.agwpe` odbiera ruch APRS z serwera AGWPE i publikuje go do routera. Wspiera reconnect oraz defensywne odrzucanie niepoprawnych ramek.
 
-`SARTrack -> APRS-IS server (port 10152) -> Ham Router`
+### AGWPE server
 
-This path is especially useful for:
+Adapter `aprs.agwpe_server` działa jako serwer kompatybilny z klientami AGWPE:
 
-- multi-client SARTrack testing on LAN
-- APRS object transport
-- message-type diagnostics
-- GUI visibility into what the clients are actually sending
+- nasłuchuje na TCP
+- przyjmuje komendy monitoringu
+- odbiera ramki `M` i `V`
+- dekoduje z nich APRS
+- wysyła zrouterowane zdarzenia z powrotem do klientów jako `T` i/lub `V`
 
-## APRS Support
+To pozwala podłączyć narzędzia oczekujące interfejsu AGWPE bez stawiania pełnego Dire Wolf po drugiej stronie.
 
-Current APRS support includes:
+### Lokalny APRS-IS server
 
-- AGWPE client with reconnect loop
-- AGWPE server adapter
-- APRS-IS style local server for SARTrack
-- defensive RX that ignores malformed or unsupported payloads instead of crashing
-- APRS TX helpers for position, object and message packets
+Adapter `aprs.is_server` udostępnia prosty lokalny serwer APRS-IS:
 
-Implemented APRS parsing:
+- przyjmuje logowanie `user ...`
+- odbiera ramki APRS od klientów TCP
+- parsuje pozycje, obiekty i wiadomości
+- rozsyła odebrane i wygenerowane ramki do innych podłączonych klientów
 
-- station positions beginning with `!` and `=`
-- APRS objects beginning with `;`
-- APRS messages beginning with `:`
+To jest obecnie najwygodniejsza ścieżka do testów z wieloma klientami SARTrack w LAN.
 
-Recognized APRS message subtypes:
+### SARTrack APRS client
+
+Adapter `sartrack.aprs_server_client` potrafi połączyć się do zewnętrznego serwera APRS-IS i przekazywać odebrane ramki APRS do wewnętrznego routera.
+
+### Natywny SARTrack TCP server
+
+Adapter `sartrack.tcp_server` nasłuchuje prostych rekordów tekstowych SARTrack. Parser akceptuje kilka formatów:
+
+- `POS|ID|LAT|LON|komentarz`
+- `MSG|ID|TARGET|tresc`
+- warianty rozdzielane przecinkami
+- warianty rozdzielane spacjami
+- warianty `key=value`
+
+Obsługiwane są rekordy pozycji i wiadomości.
+
+### Meshtastic TCP
+
+Adapter `mesh.adapter` wspiera:
+
+- połączenie TCP z radiem / daemonem Meshtastic
+- cichy start połączenia i heartbeat-safe wrapper
+- reconnect z konfigurowalnym backoffem
+- odbiór tekstu i pozycji z Meshtastic
+- wysyłkę wiadomości tekstowych
+- wysyłkę pozycji jako:
+  - waypointy
+  - albo tekstowe payloady `APRS_POS|...`
+- mapowanie APRS callsignów do node ID na podstawie aliasów i informacji z sieci
+- prostą ochronę przed echem mostka
+
+Jeżeli wiadomość APRS ma `target`, adapter próbuje wysłać ją bezpośrednio do odpowiedniego node Meshtastic. Jeśli mapowanie nie istnieje, wiadomość jest odrzucana z ostrzeżeniem w logu.
+
+### CoT
+
+Adapter `cot.cot` jest obecny jako rozszerzalny stub. Projekt generuje kanoniczne dane dla przyszłego eksportu CoT, ale nie jest to jeszcze pełna integracja z TAK Server.
+
+## Parser APRS
+
+W tej wersji parser APRS obsługuje:
+
+- pozycje `!` i `=`
+- obiekty `;`
+- wiadomości `:`
+
+Rozpoznawane podtypy wiadomości:
 
 - `private_message`
 - `ack`
@@ -156,127 +182,61 @@ Recognized APRS message subtypes:
 - `query`
 - `status_response`
 
-Implemented object parsing details:
+Dodatkowo parser zachowuje:
 
-- `object_name`
-- `owner_callsign`
-- `object_timestamp_raw`
-- normalized `object_timestamp_utc`
 - `symbol_table`
 - `symbol_code`
-- comment text
-- tactical name from `[:...`
+- `object_timestamp_raw`
+- znormalizowany `object_timestamp_utc`
+- nazwę taktyczną z komentarza `[:nazwa`
+- `owner_callsign` i `object_name` dla obiektów
 
-The parser is intentionally tolerant:
+Parser jest tolerancyjny:
 
-- malformed frames are ignored with warnings
-- unsupported payloads do not crash the gateway
-- duplicate monitor frames from AGWPE kinds like `T` and `U` are filtered
+- błędne ramki są odrzucane bez crasha procesu
+- nieobsługiwane payloady są logowane ostrzeżeniem
+- duplikaty są odfiltrowywane w routerze
 
-## Meshtastic Support
+## Panel operatorski
 
-Current Meshtastic support is still evolving, but the adapter is no longer just a placeholder.
+GUI startuje jako lokalny serwer HTTP oparty o `FastAPI` i `uvicorn`.
 
-Implemented today:
+Funkcje panelu:
 
-- TCP connection wrapper with quiet-start connect behavior
-- reconnect backoff
-- connection-state logging
-- outbound message shaping
-- outbound position shaping
-- waypoint-oriented transport mode
-- distinction between APRS `station` and APRS `object`
-- callsign alias table scaffolding
+- status komponentów
+- liczniki zdarzeń i duplikatów
+- lista ostatnich zdarzeń
+- inspektor pełnego rekordu zdarzenia
+- logi z filtrowaniem po poziomie i loggerze
+- podgląd błędów
+- runtime update konfiguracji wybranych adapterów
+- ręczny reconnect adapterów
+- testowe wysyłanie pozycji i wiadomości z GUI
+- gotowe presety testowe
+- podgląd aktywnych klientów lokalnego serwera APRS-IS
 
-Current default configuration uses a single adapter:
+Najważniejsze endpointy:
 
-- `mesh4405`
+- `GET /api/status`
+- `GET /api/events/recent`
+- `GET /api/events/{event_id}`
+- `GET /api/logs`
+- `GET /api/errors`
+- `GET /api/adapters`
+- `POST /api/adapters/{name}/config`
+- `POST /api/adapters/{name}/reconnect`
+- `POST /api/test/send-position`
+- `POST /api/test/send-message`
 
-Still in progress:
-
-- stable compatibility across all Meshtastic TCP-exposed radios/nodes
-- richer inbound packet handling
-- persistent APRS-to-node mapping beyond the current scaffolding
-- special handling for APRS message subtypes on mesh transport
-
-## CoT / ATAK Support
-
-CoT remains in the repo as a future-facing integration path rather than the main current transport.
-
-Implemented today:
-
-- canonical event shaping for CoT
-- XML generation stub
-- different treatment for:
-  - `station`
-  - `object`
-
-Current state:
-
-- not a full TAK Server integration
-- not a custom ATAK plugin effort
-- intended mainly as a future extension point
-
-## Operator Panel
-
-The local GUI is a lightweight operator panel for diagnostics, operator testing and runtime control.
-
-Current GUI features:
-
-- component status cards
-- collapsible connection controls
-- runtime adapter enable/disable and reconfiguration
-- manual reconnect actions
-- recent event list
-- canonical event inspector
-- test TX actions
-- log filtering by level/logger
-- active client visibility for the APRS-IS server
-
-Recent Events are now more operator-friendly and no longer just show raw `position/message`.
-
-Examples of labels the panel can show:
-
-- `station`
-- `object`
-- `private message`
-- `ack`
-- `encrypted message`
-- `group message`
-- `bulletin`
-- `ping`
-- `query`
-- `status response`
-
-Display behavior:
-
-- stations are shown by callsign
-- objects are shown by `tactical_name` first
-- technical object id stays visible in metadata
-- messages are shown as `source -> target`
-
-Default GUI bind:
+Domyślny adres GUI:
 
 - `http://127.0.0.1:8080`
 
-## Configuration
+## Konfiguracja
 
-All operator-facing connection settings are centralized in:
+Cała konfiguracja startowa jest trzymana w [config.py](config.py).
 
-- [config.py](config.py)
-
-That file is the main place to edit:
-
-- IP addresses
-- ports
-- callsigns
-- enabled/disabled adapters
-- demo settings
-- GUI bind host/port
-- logging toggles
-- Meshtastic connection settings
-
-Important config sections:
+Najważniejsze sekcje:
 
 - `AGWPE`
 - `AGWPE_SERVER`
@@ -291,120 +251,62 @@ Important config sections:
 - `MESH_ADAPTERS`
 - `MESH_CALLSIGN_ALIASES`
 
-The GUI can modify selected runtime settings and persist them back into `config.py`, so an operator-configured setup should survive a process restart or machine reboot.
+Wybrane zmiany wprowadzone z GUI są zapisywane z powrotem do `config.py`, więc przetrwają restart procesu.
 
-## Local Services and Defaults
+## Domyślne porty i ustawienia
 
-At the time of writing, the default development layout is:
+Aktualne wartości domyślne z `config.py`:
 
-- AGWPE client: `127.0.0.1:8000`
-- KISS: `127.0.0.1:8001`
-- APRS-IS server: `0.0.0.0:10152`
-- SARTrack TCP: `0.0.0.0:8005`
-- GUI: `127.0.0.1:8080`
-- Meshtastic adapter: `mesh4405`
+- `AGWPE`: `127.0.0.1:8000`, domyślnie wyłączony
+- `AGWPE_SERVER`: `0.0.0.0:8002`, domyślnie wyłączony
+- `APRS_IS_SERVER`: `0.0.0.0:10152`, domyślnie włączony
+- `KISS`: `127.0.0.1:8001`
+- `SARTRACK_TCP`: `0.0.0.0:8005`, domyślnie wyłączony
+- `SARTRACK_APRS`: `127.0.0.1:10152`, domyślnie wyłączony
+- `GUI`: `127.0.0.1:8080`, domyślnie włączone
+- `COT`: domyślnie wyłączony
+- `MESH_ADAPTERS`: jedna definicja `mesh4405`, domyślnie wyłączona, host `192.168.0.117`, port `4405`
 
-Current default config in `config.py` has:
+## Typowe tryby uruchomienia
 
-- `APRS_IS_SERVER` enabled
-- GUI enabled
-- single Meshtastic adapter entry present
-- AGWPE disabled by default
-- CoT disabled by default
+### 1. SARTrack + lokalny APRS-IS server
 
-## Recommended Startup Modes
+Najprostszy tryb testowy:
 
-The project can be run in a few different ways, but two modes are currently the most practical.
+`SARTrack -> APRS-IS server -> gateway -> Meshtastic / AGWPE server / CoT`
 
-### Mode 1: SARTrack + Dire Wolf + AGWPE
+Polecany do:
 
-Use this when:
+- testów LAN
+- pracy z wieloma klientami
+- testowania obiektów APRS
+- diagnozowania typów wiadomości
 
-- you want SARTrack to speak through Dire Wolf
-- you want APRS traffic visible in Dire Wolf logs and audio
-- you want to compare Ham Router behavior with classic APRS transport diagnostics
+### 2. SARTrack + Dire Wolf + AGWPE
 
-Typical path:
+Klasyczny tryb APRS:
 
-`SARTrack -> KISS -> Dire Wolf -> AGWPE -> Ham Router`
+`SARTrack -> KISS -> Dire Wolf -> AGWPE -> gateway`
 
-### Mode 2: SARTrack Clients + Local APRS-IS Server
+Polecany do:
 
-Use this when:
+- porównań z klasycznym APRS
+- pracy z logami Dire Wolf
+- testów kompatybilności z istniejącym stosem AGWPE
 
-- you want multiple SARTrack clients to connect over LAN
-- you want easier inspection of raw APRS frames
-- you want to test APRS objects and message subtypes without AGWPE monitor quirks
+### 3. Meshtastic jako wejście i wyjście
 
-Typical path:
+Możliwy jest też ruch z sieci Meshtastic do routera i dalej do aktywnych adapterów APRS:
 
-`SARTrack -> local APRS-IS server -> Ham Router`
+`Meshtastic -> gateway -> APRS-IS / AGWPE server`
 
-This mode is currently especially useful for:
+W tym trybie kluczowe jest poprawne mapowanie callsignów do node ID.
 
-- object transport
-- tactical name validation
-- message subtype testing
-- multi-client diagnostics
-
-## Practical Scenarios
-
-### Scenario 1: SARTrack + Dire Wolf + AGWPE
-
-This is the classic radio-style setup.
-
-Suggested components:
-
-- SARTrack in HAM/APRS mode
-- Dire Wolf with:
-  - KISS enabled for SARTrack
-  - AGWPE enabled for Ham Router
-- Ham Router with `AGWPE.enabled=True`
-
-Typical wiring:
-
-1. SARTrack sends APRS through KISS to Dire Wolf.
-2. Dire Wolf exposes decoded APRS frames through AGWPE.
-3. Ham Router receives APRS via AGWPE.
-4. Ham Router parses, normalizes, deduplicates and routes events further.
-
-Why use it:
-
-- good APRS transport realism
-- easy to compare Ham Router logs with Dire Wolf logs
-- useful when you want Dire Wolf as the APRS diagnostic layer
-
-### Scenario 2: SARTrack Clients + Local APRS-IS Server
-
-This is the cleaner LAN/integration setup.
-
-Suggested components:
-
-- one or more SARTrack clients
-- Ham Router with `APRS_IS_SERVER.enabled=True`
-- optional GUI enabled for live inspection
-
-Typical wiring:
-
-1. SARTrack clients connect to Ham Router on APRS-IS style TCP port `10152`.
-2. Clients send APRS position, object and message frames directly.
-3. Ham Router parses the frames and classifies them into stations, objects and message subtypes.
-4. Events become visible in the GUI and can be routed onward.
-
-Why use it:
-
-- simpler than placing Dire Wolf in the middle
-- very useful for APRS object testing
-- better for multi-client SARTrack debugging on LAN
-- easier to inspect exact raw APRS frames directly
-
-## Quick Start
+## Szybki start
 
 ### Windows PowerShell
 
 ```powershell
-git clone <your-repo-url> ham-router
-cd .\ham-router
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
@@ -414,37 +316,35 @@ python .\main.py
 ### Linux / macOS
 
 ```bash
-git clone <your-repo-url> ham-router
-cd ham-router
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 python main.py
 ```
 
-## Requirements
+## Wymagania
 
-Python dependencies are listed in [requirements.txt](requirements.txt).
-
-Important runtime dependencies include:
+Pakiety z [requirements.txt](requirements.txt):
 
 - `meshtastic`
 - `fastapi`
 - `uvicorn`
 - `paho-mqtt`
 
-Python `3.11+` is recommended.
+Zalecany Python:
 
-## Logging
+- `3.11+`
 
-The gateway writes operational logs and also mirrors them into the GUI state store.
+## Logowanie
 
-Useful places to inspect during debugging:
+Logi są zapisywane do pliku i równolegle trafiają do `StateStore`, z którego korzysta GUI.
+
+Przydatne miejsca:
 
 - `logs/gateway.log`
-- GUI log panel
+- panel logów w GUI
 
-Useful logger names include:
+Przykładowe logger names:
 
 - `main`
 - `router`
@@ -458,63 +358,52 @@ Useful logger names include:
 - `cot`
 - `gui`
 
-Log formatting is intended to make flow direction visible quickly, for example:
+## Testy
 
-- `RX | ...`
-- `TX | ...`
-- `STATE | ...`
-- `ROUTE | ...`
-- `DROP | ...`
+Repo zawiera testy parsera APRS w [tests/test_aprs_parser.py](tests/test_aprs_parser.py).
 
-## Testing
+Obecnie pokrywają między innymi:
 
-There is now a small regression test set around APRS parsing, especially for APRS objects and SARTrack APRS message patterns.
-
-Current tested areas include:
-
-- APRS objects with different icon encodings
-- tactical name extraction
-- object timestamps
-- private messages
+- obiekty APRS z różnymi symbolami
+- nazwy taktyczne
+- timestampy obiektów
+- wiadomości prywatne
 - `ack`
-- encrypted SARTrack APRS messages
-- group messages
-- bulletins
+- wiadomości szyfrowane SARTrack
+- wiadomości grupowe
+- bulletiny
 - `PING`
 - `?APRSS`
-- SARTrack status responses
+- odpowiedzi statusowe SARTrack
 
-Run tests with:
+Uruchomienie:
 
 ```bash
 python -m unittest tests.test_aprs_parser
 ```
 
-## Known Limitations
+## Ograniczenia
 
-- Meshtastic TCP interoperability is still environment-dependent
-- KISS is not yet implemented as a full production adapter in this repo
-- CoT is still a stub output, not a full TAK stack
-- message subtype routing to mesh is not yet fully specialized
-- SARTrack and APRS client behavior can still vary depending on external application state
-- the GUI is intentionally pragmatic and still evolving
+- `CoT` nadal jest stubem, nie pełną integracją TAK
+- mapowanie APRS target -> Meshtastic node zależy od aliasów lub danych poznanych po połączeniu
+- `KISS` ma konfigurację, ale nie jest osobnym aktywnym adapterem runtime w `main.py`
+- nie wszystkie scenariusze interoperacyjności Meshtastic są jeszcze domknięte
+- GUI jest narzędziem operatorskim i nadal ewoluuje
 
-## Development Notes
+## Przydatne pliki na start
 
-Good starting points when extending the gateway:
-
-- [config.py](config.py)
 - [main.py](main.py)
+- [config.py](config.py)
 - [core/model.py](core/model.py)
 - [core/router.py](core/router.py)
+- [core/state.py](core/state.py)
 - [aprs/parser.py](aprs/parser.py)
-- [aprs/agwpe.py](aprs/agwpe.py)
 - [aprs/is_server.py](aprs/is_server.py)
+- [aprs/agwpe_server.py](aprs/agwpe_server.py)
 - [mesh/adapter.py](mesh/adapter.py)
-- [cot/cot.py](cot/cot.py)
+- [sartrack/parser.py](sartrack/parser.py)
 - [gui/server.py](gui/server.py)
 
-## License
+## Licencja
 
-No license file has been added yet.
-If you plan to publish the repository publicly, adding a license should be one of the next steps.
+Repozytorium nie zawiera jeszcze pliku licencji.
