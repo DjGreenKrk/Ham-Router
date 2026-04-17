@@ -6,8 +6,8 @@ import re
 import struct
 from dataclasses import dataclass
 
-from aprs.generator import build_message_packet, build_object_packet, build_position_packet
-from aprs.parser import APRSParseError, parse_aprs_frame
+from aprs.encoder import build_message_packet, build_object_packet, build_position_packet
+from aprs.parser import APRSParseError, parse_aprs_event
 from core.model import MessageEvent, PositionEvent, Source
 from core.router import EventRouter
 from core.state import StateStore
@@ -200,7 +200,6 @@ class AGWPEAdapter:
                 source=event.source,
                 timestamp=event.timestamp,
                 ttl=event.ttl,
-                raw=event.raw,
             )
             if _is_object_position(tx_event):
                 frame = build_object_packet(
@@ -227,7 +226,6 @@ class AGWPEAdapter:
                 source=event.source,
                 timestamp=event.timestamp,
                 ttl=event.ttl,
-                raw=event.raw,
             )
             frame = build_message_packet(
                 tx_event,
@@ -354,9 +352,11 @@ class AGWPEAdapter:
         self.log.debug("RX | decoded-frame | adapter=agwpe frame=%s", frame)
 
         try:
-            event = parse_aprs_frame(frame)
-            if isinstance(event.raw, dict):
-                event.raw["ingress_adapter"] = "agwpe"
+            event = parse_aprs_event(
+                frame,
+                source=Source.APRS,
+                ingress_adapter="agwpe",
+            )
             return event
         except APRSParseError as exc:
             self.log.warning("RX | unsupported | adapter=agwpe error=%s", exc)
@@ -408,14 +408,6 @@ class AGWPEAdapter:
     def _extract_owner_callsign(event: PositionEvent | MessageEvent) -> str | None:
         if isinstance(event, PositionEvent) and event.owner_id:
             return event.owner_id
-        if isinstance(event.raw, dict):
-            canonical = event.raw.get("canonical")
-            if isinstance(canonical, dict):
-                custom = canonical.get("sartrack", {}).get("custom")
-                if isinstance(custom, dict):
-                    owner = custom.get("owner_callsign")
-                    if owner:
-                        return str(owner)
         return None
 
     @staticmethod

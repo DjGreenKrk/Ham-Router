@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from core.router import EventRouter
 from core.state import StateStore
-from sartrack.parser import parse_line
+from sartrack.parser import parse_sartrack_event
 
 
 @dataclass(slots=True)
@@ -127,11 +127,13 @@ class SARTrackTCPServer:
                 if not raw:
                     continue
 
-                event = parse_line(raw)
+                event = parse_sartrack_event(
+                    raw,
+                    ingress_adapter="sartrack_tcp",
+                    raw_context={"sartrack_tcp_peer": str(peer)},
+                )
                 if event is None:
                     continue
-                if isinstance(event.raw, dict):
-                    event.raw["ingress_adapter"] = "sartrack_tcp"
 
                 await router.publish(event)
         except (ConnectionResetError, BrokenPipeError) as exc:

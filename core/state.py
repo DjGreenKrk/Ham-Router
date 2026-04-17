@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+"""In-memory telemetry store used by the GUI and operator-facing diagnostics."""
+
 import asyncio
 import base64
 import logging
@@ -27,6 +29,8 @@ class ComponentStatus:
 
 
 class StateStore:
+    """Keep recent events, logs and component status snapshots for the operator panel."""
+
     def __init__(
         self,
         *,
@@ -107,6 +111,8 @@ class StateStore:
                     if isinstance(custom, dict):
                         record["object_timestamp_raw"] = custom.get("object_timestamp_raw")
                         record["object_timestamp_utc"] = custom.get("object_timestamp_utc")
+            record["display_type"] = _event_display_type(record)
+            record["display_label"] = _event_display_label(record)
             self._events.append(record)
             self._counters["events_total"] += 1
             if event.kind == "position":
@@ -255,3 +261,61 @@ def _json_safe(value: Any) -> Any:
             pass
 
     return repr(value)
+
+
+def _event_display_type(record: dict[str, Any]) -> str:
+    subtype = str(record.get("event_subtype") or record.get("position_type") or "").strip().lower()
+    target = str(record.get("target") or "").strip().upper()
+    message = str(record.get("message") or "").strip().upper()
+
+    if subtype in {
+        "station",
+        "object",
+        "private_message",
+        "encrypted_message",
+        "group_message",
+        "bulletin",
+        "ack",
+        "ping",
+        "query",
+        "status_response",
+        "task",
+        "status",
+    }:
+        return subtype.replace("_", " ")
+
+    if record.get("entity_kind") == "object" or record.get("position_type") == "object":
+        return "object"
+
+    if record.get("kind") == "position":
+        return "station"
+
+    if record.get("kind") == "message":
+        if target.startswith("BLN"):
+            return "bulletin"
+        if target in {"GRUPA", "GROUP", "ALL"}:
+            return "group message"
+        if message.startswith("?"):
+            return "query"
+        if message.startswith("PING"):
+            return "ping"
+        if target:
+            return "private message"
+        return "message"
+
+    return str(record.get("kind") or "event")
+
+
+def _event_display_label(record: dict[str, Any]) -> str:
+    display_type = _event_display_type(record)
+    is_object = display_type == "object"
+
+    if is_object:
+        return str(record.get("tactical_name") or record.get("object_name") or record.get("id") or "-")
+
+    if record.get("kind") == "message":
+        source_id = str(record.get("id") or "-")
+        target = str(record.get("target") or "").strip()
+        return f"{source_id} -> {target}" if target else source_id
+
+    return str(record.get("id") or "-")

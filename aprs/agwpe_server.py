@@ -6,8 +6,8 @@ import re
 import struct
 from dataclasses import dataclass
 
-from aprs.generator import build_message_packet, build_object_packet, build_position_packet
-from aprs.parser import APRSParseError, parse_aprs_frame
+from aprs.encoder import build_message_packet, build_object_packet, build_position_packet
+from aprs.parser import APRSParseError, parse_aprs_event
 from core.model import MessageEvent, PositionEvent, Source
 from core.router import EventRouter
 from core.state import StateStore
@@ -197,7 +197,6 @@ class AGWPEServerAdapter:
                 source=event.source,
                 timestamp=event.timestamp,
                 ttl=event.ttl,
-                raw=event.raw,
             )
             if _is_object_position(tx_event):
                 frame = build_object_packet(
@@ -224,7 +223,6 @@ class AGWPEServerAdapter:
                     source=event.source,
                     timestamp=event.timestamp,
                     ttl=event.ttl,
-                    raw=event.raw,
                 ),
                 destination=self.config.tx_destination,
                 path=self.config.tx_path,
@@ -344,7 +342,11 @@ class AGWPEServerAdapter:
         frame = f"{from_call}>{to_call}:{text}"
         self.log.info("RX | decoded-frame | adapter=agwpe.server frame=%s", frame)
         try:
-            return parse_aprs_frame(frame)
+            return parse_aprs_event(
+                frame,
+                source=Source.APRS,
+                ingress_adapter="agwpe_server",
+            )
         except APRSParseError as exc:
             self.log.warning("RX | unsupported | adapter=agwpe.server error=%s", exc)
             return None
@@ -389,15 +391,19 @@ class AGWPEServerAdapter:
             self._log_special_message_type(from_call, body)
 
         try:
-            event = parse_aprs_frame(frame)
+            event = parse_aprs_event(
+                frame,
+                source=Source.APRS,
+                ingress_adapter="agwpe_server",
+                raw_context={
+                    "agwpe_v_prefix": prefix,
+                    "agwpe_v_body": body,
+                    "agwpe_v_path": frame_path,
+                },
+            )
         except APRSParseError as exc:
             self.log.warning("RX | unsupported | adapter=agwpe.server kind=V error=%s", exc)
             return None
-
-        if isinstance(event.raw, dict):
-            event.raw["agwpe_v_prefix"] = prefix
-            event.raw["agwpe_v_body"] = body
-            event.raw["agwpe_v_path"] = frame_path
         return event
 
     def _log_special_message_type(self, source_id: str, body: str) -> None:
@@ -577,14 +583,6 @@ class AGWPEServerAdapter:
     def _extract_owner_callsign(event: PositionEvent | MessageEvent) -> str | None:
         if isinstance(event, PositionEvent) and event.owner_id:
             return event.owner_id
-        if isinstance(event.raw, dict):
-            canonical = event.raw.get("canonical")
-            if isinstance(canonical, dict):
-                custom = canonical.get("sartrack", {}).get("custom")
-                if isinstance(custom, dict):
-                    owner = custom.get("owner_callsign")
-                    if owner:
-                        return str(owner)
         return None
 
     @staticmethod

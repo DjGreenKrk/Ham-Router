@@ -53,7 +53,14 @@ SARTRACK_TCP = {'enabled': False, 'host': '0.0.0.0', 'port': 8005}
 
 SARTRACK_APRS = {"enabled": False, "host": "127.0.0.1", "port": 10152, "reconnect_delay": 5.0}
 
-COT = {'enabled': False}
+COT = {'enabled': True,
+ 'cot_url': 'udp://127.0.0.1:4242',
+ 'rx_enabled': True,
+ 'listen_url': 'udp://0.0.0.0:4243',
+ 'chat_listen_url': 'udp://224.10.10.1:17012',
+ 'pytak_no_hello': True,
+ 'tak_proto': 0,
+ 'stale_seconds': 300}
 
 GUI = {
     "enabled": True,
@@ -73,10 +80,16 @@ LOGGING = {
         "agwpe.server": False,
         "aprs.parser": True,
         "sartrack.tcp": False,
-        "meshtastic": False,
-        "cot": False,
+        "meshtastic": True,
+        "meshtastic.mesh_interface": False,
+        "meshtastic.stream_interface": False,
+        "meshtastic.tcp_interface": False,
+        "cot": True,
         "kiss": False,
     },
+    "disabled_exact_loggers": [
+        "meshtastic",
+    ],
 }
 
 DEMO = {
@@ -93,13 +106,19 @@ DEMO = {
 MESH_CALLSIGN_ALIASES = {}
 
 MESH_ADAPTERS = [{'name': 'mesh4405',
-  'enabled': False,
-  'host': '192.168.0.117',
-  'port': 4405,
+  'enabled': True,
+  'host': '127.0.0.1',
+  'port': 4404,
   'destination_id': '^all',
   'hop_limit': None,
   'aprs_channel_index': 0,
-  'position_transport_mode': 'waypoint',
+  'transport_mode': 'tak_packet',
+  'position_transport_mode': 'tak_packet',
+  'tak_rx_enabled': True,
+  'tak_tx_enabled': True,
+  'tak_detail_enabled': True,
+  'tak_detail_compress': True,
+  'tak_detail_compress_threshold': 180,
   'waypoint_expire_seconds': 1800,
   'waypoint_icon': 0,
   'outbound_echo_ttl_seconds': 30,
@@ -135,6 +154,7 @@ class GatewayConfig:
     mesh_callsign_aliases: dict[str, str]
     log_level: int
     disabled_logger_prefixes: list[str]
+    disabled_logger_names: list[str]
 
 
 def load_config() -> GatewayConfig:
@@ -147,7 +167,13 @@ def load_config() -> GatewayConfig:
             destination_id=str(item.get("destination_id", "^all")),
             hop_limit=item.get("hop_limit"),
             aprs_channel_index=int(item.get("aprs_channel_index", 0)),
+            transport_mode=str(item.get("transport_mode", item.get("position_transport_mode", "tak_packet"))),
             position_transport_mode=str(item.get("position_transport_mode", "waypoint")),
+            tak_rx_enabled=bool(item.get("tak_rx_enabled", True)),
+            tak_tx_enabled=bool(item.get("tak_tx_enabled", True)),
+            tak_detail_enabled=bool(item.get("tak_detail_enabled", True)),
+            tak_detail_compress=bool(item.get("tak_detail_compress", True)),
+            tak_detail_compress_threshold=int(item.get("tak_detail_compress_threshold", 180)),
             waypoint_expire_seconds=int(item.get("waypoint_expire_seconds", 1800)),
             waypoint_icon=int(item.get("waypoint_icon", 0)),
             outbound_echo_ttl_seconds=int(item.get("outbound_echo_ttl_seconds", 30)),
@@ -206,6 +232,13 @@ def load_config() -> GatewayConfig:
         ),
         cot=CoTConfig(
             enabled=bool(COT["enabled"]),
+            cot_url=str(COT.get("cot_url", "udp://127.0.0.1:4242")),
+            rx_enabled=bool(COT.get("rx_enabled", True)),
+            listen_url=str(COT.get("listen_url", "udp://0.0.0.0:4243")),
+            chat_listen_url=str(COT.get("chat_listen_url", "udp://224.10.10.1:17012")),
+            pytak_no_hello=bool(COT.get("pytak_no_hello", True)),
+            tak_proto=int(COT.get("tak_proto", 0)),
+            stale_seconds=int(COT.get("stale_seconds", 300)),
         ),
         gui=GuiConfig(
             enabled=bool(GUI["enabled"]),
@@ -227,6 +260,7 @@ def load_config() -> GatewayConfig:
         mesh_callsign_aliases=dict(MESH_CALLSIGN_ALIASES),
         log_level=_parse_log_level(str(LOGGING.get("level", "DEBUG"))),
         disabled_logger_prefixes=_disabled_logger_prefixes(LOGGING.get("enabled_loggers", {})),
+        disabled_logger_names=_disabled_logger_names(LOGGING.get("disabled_exact_loggers", [])),
     )
 
 
@@ -293,6 +327,13 @@ def persist_sartrack_aprs_config(config: SARTrackAPRSServerConfig) -> None:
 def persist_cot_config(config: CoTConfig) -> None:
     values = {
         "enabled": config.enabled,
+        "cot_url": config.cot_url,
+        "rx_enabled": config.rx_enabled,
+        "listen_url": config.listen_url,
+        "chat_listen_url": config.chat_listen_url,
+        "pytak_no_hello": config.pytak_no_hello,
+        "tak_proto": config.tak_proto,
+        "stale_seconds": config.stale_seconds,
     }
     _replace_top_level_assignments({"COT": values})
 
@@ -320,6 +361,10 @@ def _disabled_logger_prefixes(enabled_loggers: dict[str, object]) -> list[str]:
     return disabled
 
 
+def _disabled_logger_names(names: list[object]) -> list[str]:
+    return [str(name) for name in names if str(name).strip()]
+
+
 def persist_mesh_adapter_config(config: MeshtasticConfig) -> None:
     updated = []
     found = False
@@ -334,7 +379,13 @@ def persist_mesh_adapter_config(config: MeshtasticConfig) -> None:
                     "destination_id": config.destination_id,
                     "hop_limit": config.hop_limit,
                     "aprs_channel_index": config.aprs_channel_index,
+                    "transport_mode": config.transport_mode,
                     "position_transport_mode": config.position_transport_mode,
+                    "tak_rx_enabled": config.tak_rx_enabled,
+                    "tak_tx_enabled": config.tak_tx_enabled,
+                    "tak_detail_enabled": config.tak_detail_enabled,
+                    "tak_detail_compress": config.tak_detail_compress,
+                    "tak_detail_compress_threshold": config.tak_detail_compress_threshold,
                     "waypoint_expire_seconds": config.waypoint_expire_seconds,
                     "waypoint_icon": config.waypoint_icon,
                     "outbound_echo_ttl_seconds": config.outbound_echo_ttl_seconds,
@@ -357,7 +408,13 @@ def persist_mesh_adapter_config(config: MeshtasticConfig) -> None:
                 "destination_id": config.destination_id,
                 "hop_limit": config.hop_limit,
                 "aprs_channel_index": config.aprs_channel_index,
+                "transport_mode": config.transport_mode,
                 "position_transport_mode": config.position_transport_mode,
+                "tak_rx_enabled": config.tak_rx_enabled,
+                "tak_tx_enabled": config.tak_tx_enabled,
+                "tak_detail_enabled": config.tak_detail_enabled,
+                "tak_detail_compress": config.tak_detail_compress,
+                "tak_detail_compress_threshold": config.tak_detail_compress_threshold,
                 "waypoint_expire_seconds": config.waypoint_expire_seconds,
                 "waypoint_icon": config.waypoint_icon,
                 "outbound_echo_ttl_seconds": config.outbound_echo_ttl_seconds,
